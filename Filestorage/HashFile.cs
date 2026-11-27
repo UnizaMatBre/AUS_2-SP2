@@ -1,0 +1,306 @@
+﻿using System.Buffers.Binary;
+using System.Runtime.CompilerServices;
+using CollectionsTests;
+
+namespace Filestorage;
+
+
+/// <summary>
+/// Represents interface into binary hashfile stored in persistent memory
+/// </summary>
+/// <typeparam name="TValue">Type stored in hash file.</typeparam>
+public class HashFile<TValue> {
+
+    private readonly IStreamSerializer<TValue> _serializer;
+    private readonly IEqualityHasher<TValue> _equalityHasher;
+    
+    private readonly Stream _sourceStream;
+    private readonly int _blockItemCapacity;
+
+    private int _blockCount;
+    
+    private TrieIndexNode _root;
+
+    private int? _firstFreeBlockIndex;
+    
+    private HashFile(Stream sourceStream, int blockItemCapacity, TrieIndexNode rootNode, IStreamSerializer<TValue> serializer, IEqualityHasher<TValue> equalityHasher) {
+        this._sourceStream = sourceStream;
+        this._blockItemCapacity = blockItemCapacity;
+        this._serializer = serializer;
+        this._equalityHasher = equalityHasher;
+
+        this._root = rootNode;
+
+        this._blockCount = 0;
+        this._firstFreeBlockIndex = null;
+    }
+
+
+    public static HashFile<TValue> FromUninitializedStream(Stream sourceStream, int blockItemCapacity, IStreamSerializer<TValue> serializer, IEqualityHasher<TValue> equalityHasher) {
+        ArgumentNullException.ThrowIfNull(sourceStream);
+        ArgumentNullException.ThrowIfNull(serializer);
+        ArgumentNullException.ThrowIfNull(equalityHasher);
+        ArgumentOutOfRangeException.ThrowIfLessThan(blockItemCapacity, 1);
+        
+        // validate stream - we need read, write and seek
+        if (!sourceStream.CanRead || !sourceStream.CanWrite || !sourceStream.CanSeek) {
+
+            throw new ArgumentException("Passed stream doesn't support required operations");
+        } 
+        
+        // clear stream
+        sourceStream.SetLength(0);
+        sourceStream.Position = 0;
+        
+        
+        // write "none" constant into "next free block index" field
+        sourceStream.SetLength(sizeof(int));
+        {
+            Span<byte> intBytes = stackalloc byte[sizeof(int)];
+            BinaryPrimitives.WriteInt32LittleEndian(intBytes, -1);
+            sourceStream.Write(intBytes);
+        }
+        
+        var rootNode = new LeafTrieIndexNode() {
+            Parent = null,
+            Depth = 0,
+            BlockItemCount = -1,
+            BlockIndex = -1,
+        };
+
+        return new HashFile<TValue>(
+            sourceStream: sourceStream,
+            blockItemCapacity: blockItemCapacity,
+            rootNode: rootNode,
+            serializer: serializer,
+            equalityHasher: equalityHasher
+        );
+    }
+    
+    
+    
+    //* Transform block index into byte offset in stream
+    private int _CalculateBlockOffset(int index) {
+        var headSize = sizeof(int);
+        
+        var offset = headSize + (index * HashFileBlock<TValue>.GetByteSize(this._serializer, this._blockItemCapacity));
+
+        return offset;
+    }
+
+    //* Reads block from specified index in stream
+    private HashFileBlock<TValue> _ReadBlockAt(int index) {
+        // calculate real offset
+        var offset = this._CalculateBlockOffset(index);
+        this._sourceStream.Seek(offset, SeekOrigin.Begin);
+        
+        // load block
+        var block = HashFileBlock<TValue>.FromBinaryStream(
+            this._sourceStream,
+            this._blockItemCapacity,
+            this._serializer,
+            this._equalityHasher
+        );
+
+        return block;
+    }
+    
+    //* Writes block at specified index in stream
+    private void _WriteBlockAt(int index, HashFileBlock<TValue> block) {
+        // calculate real offset
+        var offset = this._CalculateBlockOffset(index);
+        this._sourceStream.Seek(offset, SeekOrigin.Begin);
+
+        // dump block
+        block.SerializeIntoStream(this._sourceStream, this._serializer);
+    }
+    
+    //* Writes block into first free space it finds and returns its new index
+    private int _WriteBlockIntoFreeSpace(HashFileBlock<TValue> block) {
+        // TODO: Currently it just yeets block at the end - implement proper free block lookup
+        
+        
+        var newBlockSize = HashFileBlock<TValue>.GetByteSize(
+            this._serializer, this._blockItemCapacity
+        );
+        
+        var newBlockIndex = this._blockCount;
+        
+        // expand stream to accomodate new block
+        this._sourceStream.SetLength(this._sourceStream.Length + newBlockSize);
+        this._blockCount++;
+        
+        // write block there
+        this._WriteBlockAt(newBlockIndex, block);
+
+        return newBlockIndex;
+    }
+    
+    
+    /// <summary>
+    /// Inserts value into the heap file
+    ///
+    /// AI (001): Ai helped fix bugs in this method
+    /// </summary>
+    /// <param name="valueToInsert">Value to be inserted</param>
+    /// <returns>True if value was inserted, false if duplicate was found</returns>
+    /// <exception cref="InvalidOperationException">Impossible load of newly allocated block that was full happened</exception>
+    public bool Insert(TValue valueToInsert) {
+        var valueToInsertHash = this._equalityHasher.GetHashCode(valueToInsert);
+
+        // iterate until successful insert
+        while (true) {
+
+            // get trie leaf for valueToInsert hash
+            var valueToInsertLeaf = this._root.GetLeafFor(valueToInsertHash);
+
+            // handle non-allocated block
+            if (valueToInsertLeaf.BlockIndex == -1) {
+
+                // create new block
+                var newBlock = HashFileBlock<TValue>.MakeEmpty(
+                    this._blockItemCapacity, this._equalityHasher
+                );
+
+                // insert value into it
+                if (newBlock.Insert(valueToInsert) != BlockInsertResult.Success)
+                {
+                    throw new InvalidOperationException("This is impossible");
+                }
+
+                // write it into the first free space and initialize its leaf to proper values
+                var newBlockIndex = this._WriteBlockIntoFreeSpace(newBlock);
+                valueToInsertLeaf.BlockIndex = newBlockIndex;
+                valueToInsertLeaf.BlockItemCount = 1;
+
+                return true;
+            }
+
+            // handle allocated block
+            var valueToInsertBlock = this._ReadBlockAt(valueToInsertLeaf.BlockIndex);
+            var insertResult = valueToInsertBlock.Insert(valueToInsert);
+
+            // if successfully inserted, write block and return true
+            if (insertResult == BlockInsertResult.Success) {
+                valueToInsertLeaf.BlockItemCount++;
+                this._WriteBlockAt(valueToInsertLeaf.BlockIndex, valueToInsertBlock);
+                return true;
+            }
+
+            // if duplicate, just return false
+            if (insertResult == BlockInsertResult.DuplicateItem) {
+                return false;
+            }
+
+            // handle block by spliting it into two
+            // one of them will go into space for original block, other will go into first free space
+            // if after spliting all items go only one block, repeat split again until at least one item goes different way
+            var currentLeaf = valueToInsertLeaf;
+
+            while (true) {
+                var newInternalNode = currentLeaf.Split();
+                var newZeroLeaf = (LeafTrieIndexNode)newInternalNode.Zero;
+                var newOneLeaf = (LeafTrieIndexNode)newInternalNode.One;
+                var currentDepth = newInternalNode.Depth;
+
+                // handle case where currentLeaf was root
+                if (currentLeaf.Parent is null) {
+                    this._root = newInternalNode;
+                }
+
+                // construct new potential blocks (one for 0 bit, other for 1 bit)
+                var zeroBlock = HashFileBlock<TValue>.MakeEmpty(this._blockItemCapacity, this._equalityHasher);
+                var oneBlock = HashFileBlock<TValue>.MakeEmpty(this._blockItemCapacity, this._equalityHasher);
+
+                // insert all items from existing block into new blocks
+                for (int index = 0; index < valueToInsertBlock.GetItemCount(); ++index) {
+                    var currentItem = valueToInsertBlock.GetItems()[index]!;
+                    var currentItemHash = this._equalityHasher.GetHashCode(currentItem);
+
+                    var isOne = currentItemHash[currentDepth];
+                    var targetBlock = (isOne) ? oneBlock : zeroBlock;
+                    targetBlock.Insert(currentItem);
+                }
+
+                // handle case of everything going into "zero" block
+                if (zeroBlock.IsFull()) {
+                    currentLeaf = newZeroLeaf;
+                    continue;
+                }
+
+                // handle case of everything going into "one" block
+                if (oneBlock.IsFull()) {
+                    currentLeaf = newOneLeaf;
+                    continue;
+                }
+
+                // handle case of neither block being full - a somewhat "balanced" outcome
+                {
+                    // put "zero" block into the place of original block that was split
+                    this._WriteBlockAt(valueToInsertLeaf.BlockIndex, zeroBlock);
+                    newZeroLeaf.BlockIndex = valueToInsertLeaf.BlockIndex;
+                    newZeroLeaf.BlockItemCount = zeroBlock.GetItemCount();
+
+                    // put "one" block into first free space we find
+                    var oneBlockIndex = this._WriteBlockIntoFreeSpace(oneBlock);
+                    newOneLeaf.BlockIndex = oneBlockIndex;
+                    newOneLeaf.BlockItemCount = oneBlock.GetItemCount();
+
+                    // now we will break from here to retry insertion of valueToInsert
+                    break; 
+                }
+            }
+        }
+    }
+
+    public bool Update(TValue valueToUpdate, TValue newVersion) {
+
+        throw new NotImplementedException();
+    }
+
+    public bool Remove(TValue valueToRemove) {
+
+        throw new NotImplementedException();
+    }
+
+    public bool TryFind(TValue valueToFind, out TValue? result) {
+        var hash = this._equalityHasher.GetHashCode(valueToFind);
+
+        // get trie leaf
+        var leaf = this._root.GetLeafFor(hash);
+        if (leaf.BlockItemCount < 1) {
+            result = default;
+            return false;
+        }
+
+        var block = this._ReadBlockAt(leaf.BlockIndex);
+        
+        // find item there
+        return block.TryFind(valueToFind, out result);
+    }
+
+
+    public void PrintInto(Action<String> writeLine) {
+        writeLine($"---------------------------------------");
+        writeLine($"== HashFile at {this._sourceStream} ==");
+        
+        Span<byte> intBuffer = new byte[sizeof(int)];
+        this._sourceStream.Seek(0, SeekOrigin.Begin);
+        this._sourceStream.ReadExactly(intBuffer);
+        var nextFree = BinaryPrimitives.ReadInt32LittleEndian(intBuffer);
+
+        writeLine($"First Free Index: {nextFree}");
+        writeLine("");
+        writeLine("BLOCKS:");
+        for (int blockIndex = 0; blockIndex < this._blockCount; ++blockIndex) {
+            writeLine("---------------");
+            writeLine($"= BLOCK {blockIndex:D4}# =");
+            
+            var block = this._ReadBlockAt(blockIndex);
+            block.PrintInto(writeLine);
+
+            writeLine("");
+        }
+
+    }
+}

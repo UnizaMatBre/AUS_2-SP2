@@ -1,0 +1,319 @@
+﻿using System.Buffers.Binary;
+using System.Runtime.CompilerServices;
+
+namespace Filestorage;
+
+
+public enum BlockInsertResult {
+    Success,
+    DuplicateItem,
+    FullBlock
+}
+
+
+/// <summary>
+/// Represent interface to one hash block stored in hash file.
+/// </summary>
+/// <typeparam name="TValue">Type stored in block</typeparam>
+public class HashFileBlock<TValue> {
+
+    private readonly IEqualityHasher<TValue> _itemEqualityHasher;
+    
+    private readonly int _itemCapacity;
+    private int _itemCount;
+
+    private TValue?[] _items;
+
+    private int? _nextFreeBlockIndex;
+    
+    private HashFileBlock(TValue?[] items, int itemCount, IEqualityHasher<TValue> equalityHasher, int? nextFreeBlockIndex) {
+        this._items = items;
+        this._itemCapacity = items.Length;
+        this._itemCount = itemCount;
+
+        this._itemEqualityHasher = equalityHasher;
+
+        this._nextFreeBlockIndex = nextFreeBlockIndex;
+    }
+    
+
+    /// <summary>
+    /// Construct block from binary stream
+    /// </summary>
+    /// <param name="source">Stream containing binary form of block.</param>
+    /// <param name="capacity">Number of items that can be stored in block</param>
+    /// <param name="itemSerializer">Type that is able to serialize TValue</param>
+    /// <param name="itemEqualityHasher">Type that is able to compare and hash TValue</param>
+    /// <returns>New instance of HashFileBlock, constructed from binary</returns>
+    /// <exception cref="ArgumentNullException">Any reference parameter is null</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Capacity is not positive</exception>
+    /// <exception cref="InvalidCastException">Item count is negative</exception>
+    public static HashFileBlock<TValue> FromBinaryStream(Stream source, int capacity, IStreamSerializer<TValue> itemSerializer, IEqualityHasher<TValue> itemEqualityHasher) {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(itemSerializer);
+        ArgumentNullException.ThrowIfNull(itemEqualityHasher);
+
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
+        
+        // read next free index
+        int? nextFreeBlockIndex = null;
+        {
+            Span<byte> itemCountBytes = stackalloc byte[sizeof(int)];
+            source.ReadExactly(itemCountBytes);
+            nextFreeBlockIndex = BinaryPrimitives.ReadInt32LittleEndian(itemCountBytes);
+
+            if (nextFreeBlockIndex < 0 && nextFreeBlockIndex != -1) {
+                throw new InvalidDataException("Next free index must either be valid index (>= 0) or empty (== -1)");
+            }
+            
+            if (nextFreeBlockIndex == -1) {
+                nextFreeBlockIndex = null;
+            }
+
+        }
+
+        // read item count 
+        int itemCount = -1;
+        {
+            Span<byte> itemCountBytes = stackalloc byte[sizeof(int)];
+            source.ReadExactly(itemCountBytes);
+            itemCount = BinaryPrimitives.ReadInt32LittleEndian(itemCountBytes);
+
+            if (itemCount < 0 || itemCount > capacity) {
+                throw new InvalidDataException("Item count must be in inclusive between 0 and capacity");
+            }
+        }
+
+        // read items
+        TValue?[] items = new TValue?[capacity];
+        for (int index = 0; index < itemCount; ++index) {
+            items[index] = itemSerializer.Deserialize(source);
+        }
+        
+        // skip over empty slots
+        int emptySlotsCount = capacity - itemCount;
+        source.Seek(emptySlotsCount * itemSerializer.GetByteSize(), SeekOrigin.Current);
+
+        // create new instance
+        return new HashFileBlock<TValue>(
+            items: items,
+            itemCount: itemCount,
+            equalityHasher: itemEqualityHasher,
+            nextFreeBlockIndex: nextFreeBlockIndex
+        );
+
+    }
+
+
+    /// <summary>
+    /// Construct empty block
+    /// </summary>
+    /// <param name="capacity">Number of items that can be stored in block</param>
+    /// <param name="itemEqualityHasher">Type that is able to compare and hash TValue</param>
+    /// <returns>New empty instance of HashFileBlock</returns>
+    /// <exception cref="ArgumentNullException">itemEqualityHasher is null</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Capacity is not positive</exception>
+    public static HashFileBlock<TValue> MakeEmpty(int capacity, IEqualityHasher<TValue> itemEqualityHasher) {
+        ArgumentNullException.ThrowIfNull(itemEqualityHasher);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
+        
+        TValue?[] items = new TValue?[capacity];
+        
+        // create new instance
+        return new HashFileBlock<TValue>(
+            items: items,
+            itemCount: 0,
+            equalityHasher: itemEqualityHasher,
+            nextFreeBlockIndex: null
+        );
+    }
+    
+    
+    public void SerializeIntoStream(Stream destination, IStreamSerializer<TValue> itemSerializer) {
+        ArgumentNullException.ThrowIfNull(destination);
+        ArgumentNullException.ThrowIfNull(itemSerializer);
+        
+        Span<byte> intBytes = stackalloc byte[sizeof(int)];
+        
+        
+        // write next index
+        BinaryPrimitives.WriteInt32LittleEndian(intBytes, this._nextFreeBlockIndex ?? -1);
+        destination.Write(intBytes);
+        
+        // write item count
+        BinaryPrimitives.WriteInt32LittleEndian(intBytes, this._itemCount);
+        destination.Write(intBytes);
+
+        // Write items
+        for (int index = 0; index < this._itemCount; ++index) {
+            itemSerializer.Serialize(this._items[index]!, destination);
+        }
+        
+        // Write empty slots
+        int emptySlotsCount = this._itemCapacity - this._itemCount;
+        
+        Span<byte> emptySlot = stackalloc byte[itemSerializer.GetByteSize()];
+        emptySlot.Clear();
+
+        for (int counter = 0; counter < emptySlotsCount; ++counter) {
+            destination.Write(emptySlot);
+        }
+    }
+    
+    
+    /// <summary>
+    /// Tries to find value inside block using equality comparision and retrieve it.
+    /// </summary>
+    /// <param name="valueToFind">Value we are searching for</param>
+    /// <param name="result">Value if it was found, null otherwise</param>
+    /// <returns>True if value was found, false otherwise</returns>
+    /// <exception cref="ArgumentNullException">valueToFind is null</exception>
+    public bool TryFind(TValue valueToFind, out TValue? result) {
+        ArgumentNullException.ThrowIfNull(valueToFind);
+        
+        for (int index = 0; index < this._itemCount; ++index) {
+            var currentItem = this._items[index]!;
+
+            if (this._itemEqualityHasher.Equals(valueToFind, currentItem)) {
+                result = currentItem;
+                return true;
+            }
+        }
+
+
+        result = default;
+        return false;
+    }
+
+    /// <summary>
+    /// Inserts value into the block.
+    /// </summary>
+    /// <param name="valueToInsert">Value we want to insert</param>
+    /// <returns></returns>
+    /// <exception cref="ArgumentNullException">valueToInsert is null</exception>
+    /// <exception cref="InvalidOperationException">block is full</exception>
+    public BlockInsertResult Insert(TValue valueToInsert) {
+        ArgumentNullException.ThrowIfNull(valueToInsert);
+        
+
+        
+        // check duplications and return false if yes
+        var isDuplicate = this.TryFind(valueToInsert,  out _);
+        if (isDuplicate) {
+            return BlockInsertResult.DuplicateItem;
+        }
+
+        // check if block is full
+        if (this.IsFull()) {
+            return BlockInsertResult.FullBlock;
+        }
+        
+        // insert item at the end
+        this._items[this._itemCount] = valueToInsert;
+        this._itemCount++;
+
+        return BlockInsertResult.Success;
+    }
+
+    /// <summary>
+    /// Update existing value in block
+    /// </summary>
+    /// <param name="valueToUpdate">Value we want to update.</param>
+    /// <param name="newVersion">New version of value we want to update</param>
+    /// <returns></returns>
+    /// <exception cref="ArgumentNullException">valueToUpdate or newVersion are null</exception>
+    /// <exception cref="ArgumentException">valueToUpdate and newVersion are not equal</exception>
+    public bool Update(TValue valueToUpdate, TValue newVersion) {
+        ArgumentNullException.ThrowIfNull(valueToUpdate);
+        ArgumentNullException.ThrowIfNull(newVersion);
+
+        if (this._itemEqualityHasher.Equals(valueToUpdate, newVersion) == false) {
+            throw new ArgumentException("New version must be equal with old version we update.");
+        }
+
+        for (int index = 0; index < this._itemCount; ++index) {
+            var currentItem = this._items[index]!;
+
+            if (this._itemEqualityHasher.Equals(valueToUpdate, currentItem)) {
+                this._items[index] = newVersion;
+                return true;
+
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Removes value from block. If 
+    /// </summary>
+    /// <param name="valueToRemove">Value we want to remove</param>
+    /// <returns>True if value was removed, false if value was not found</returns>
+    /// <exception cref="ArgumentNullException"></exception>
+    /// <exception cref="InvalidOperationException"></exception>
+    public bool Remove(TValue valueToRemove) {
+        ArgumentNullException.ThrowIfNull(valueToRemove);
+
+        if (this.IsEmpty()) {
+            throw new InvalidOperationException("Block is empty.");
+        }
+
+        for (int index = 0; index < this._itemCount; ++index) {
+            var currentItem = this._items[index]!;
+
+            if (this._itemEqualityHasher.Equals(valueToRemove, currentItem)) {
+                // if not last, shift all items leftward
+                if (index != this._itemCount - 1) {
+                    
+                    for (int shiftIndex = index; shiftIndex < this._itemCount - 1; ++shiftIndex) {
+                        this._items[shiftIndex] = this._items[shiftIndex + 1];
+                    }
+                    
+                }
+                
+                --this._itemCount;
+                this._items[this._itemCount] = default!;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    public bool IsFull() => this._itemCount >= this._itemCapacity;
+
+    public bool IsEmpty() => this._itemCount == 0;
+
+    public int GetItemCount() => this._itemCount;
+
+    public TValue?[] GetItems() => this._items;
+    
+    public int? GetNextFreeBlockIndex() => this._nextFreeBlockIndex;
+
+    public void SetNextFreeBlockIndex(int? nextIndex) => this._nextFreeBlockIndex = nextIndex;
+    
+    
+    public static int GetByteSize(IStreamSerializer<TValue> serializer, int capacity) {
+
+        return (2 * sizeof(int)) + (capacity * serializer.GetByteSize());
+    }
+
+
+    public void PrintInto(Action<String> writeLine) {
+        string nextFree = this._nextFreeBlockIndex is null ? "-1" : $"{this._nextFreeBlockIndex:D4}";
+        
+        writeLine($"Capac:: {this._itemCapacity}");
+        writeLine($"Count:: {this._itemCount}");
+        writeLine($"NextFree :: {nextFree}");
+        writeLine("Items:");
+        
+        for (int index = 0; index < this._itemCount; ++index) {
+            var currentItem = this._items[index]!;
+
+            writeLine($"-> [{index:D4}] :: {currentItem}");
+        }
+    }
+
+    
+}
