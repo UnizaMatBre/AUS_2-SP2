@@ -193,8 +193,8 @@ public class HashFile<TValue> {
             }
 
             // handle block by spliting it into two
-            // one of them will go into space for original block, other will go into first free space
-            // if after spliting all items go only one block, repeat split again until at least one item goes different way
+            // first goes to space of block we split, second one goes into free space left 
+            // if split sill did not create space for valueToInsert, split further until it does
             var currentLeaf = valueToInsertLeaf;
 
             while (true) {
@@ -216,26 +216,21 @@ public class HashFile<TValue> {
                 for (int index = 0; index < valueToInsertBlock.GetItemCount(); ++index) {
                     var currentItem = valueToInsertBlock.GetItems()[index]!;
                     var currentItemHash = this._equalityHasher.GetHashCode(currentItem);
-
-                    var isOne = currentItemHash[currentDepth];
-                    var targetBlock = (isOne) ? oneBlock : zeroBlock;
+                    
+                    // true = 1; false = 0
+                    var targetBlock = currentItemHash[currentDepth] ? oneBlock : zeroBlock;
                     targetBlock.Insert(currentItem);
                 }
 
-                // handle case of everything going into "zero" block
-                if (zeroBlock.IsFull()) {
-                    currentLeaf = newZeroLeaf;
-                    continue;
-                }
+                // try to insert the value we want to insert from the start
+                var isOne = valueToInsertHash[currentDepth];
+                var valueToInsertTargetBlock = isOne ? oneBlock : zeroBlock;
+                var valueToInsertTargetLeaf = isOne ? newOneLeaf : newZeroLeaf;
+                insertResult = valueToInsertTargetBlock.Insert(valueToInsert);
 
-                // handle case of everything going into "one" block
-                if (oneBlock.IsFull()) {
-                    currentLeaf = newOneLeaf;
-                    continue;
-                }
-
-                // handle case of neither block being full - a somewhat "balanced" outcome
-                {
+                // if success, just write blocks into the memory and save
+                if (insertResult == BlockInsertResult.Success) {
+                    
                     // put "zero" block into the place of original block that was split
                     this._WriteBlockAt(valueToInsertLeaf.BlockIndex, zeroBlock);
                     newZeroLeaf.BlockIndex = valueToInsertLeaf.BlockIndex;
@@ -245,10 +240,23 @@ public class HashFile<TValue> {
                     var oneBlockIndex = this._WriteBlockIntoFreeSpace(oneBlock);
                     newOneLeaf.BlockIndex = oneBlockIndex;
                     newOneLeaf.BlockItemCount = oneBlock.GetItemCount();
-
-                    // now we will break from here to retry insertion of valueToInsert
-                    break; 
+                    
+                    return true;
                 }
+                
+                // if duplicate, what
+                if (insertResult == BlockInsertResult.DuplicateItem) {
+                    throw new InvalidOperationException("This is impossible");
+                }
+
+                // if full block, split it further
+                if (insertResult == BlockInsertResult.FullBlock) {
+                    currentLeaf = valueToInsertTargetLeaf;
+                    continue;
+                }
+
+
+                throw new InvalidOperationException($"Enum value {insertResult} is not supported");
             }
         }
     }
