@@ -52,10 +52,16 @@ public class HashFile<TValue> {
         sourceStream.Position = 0;
         
         
-        // write "none" constant into "next free block index" field
-        sourceStream.SetLength(sizeof(int));
+        // write all values into the stream
+        sourceStream.SetLength(sizeof(int) * 2);
         {
             Span<byte> intBytes = stackalloc byte[sizeof(int)];
+            
+            // block capacity
+            BinaryPrimitives.WriteInt32LittleEndian(intBytes, blockItemCapacity);
+            sourceStream.Write(intBytes);
+            
+            // first free block - "empty" for now
             BinaryPrimitives.WriteInt32LittleEndian(intBytes, -1);
             sourceStream.Write(intBytes);
         }
@@ -86,7 +92,7 @@ public class HashFile<TValue> {
     
     //* Transform block index into byte offset in stream
     private int _CalculateBlockOffset(int index) {
-        var headSize = sizeof(int);
+        var headSize = 2 * sizeof(int);
         
         var offset = headSize + (index * HashFileBlock<TValue>.GetByteSize(this._serializer, this._blockItemCapacity));
 
