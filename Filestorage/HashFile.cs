@@ -1,5 +1,4 @@
 ﻿using System.Buffers.Binary;
-using System.Runtime.CompilerServices;
 using CollectionsTests;
 
 namespace Filestorage;
@@ -160,8 +159,7 @@ public class HashFile<TValue> {
             );
 
             // insert value into it
-            if (newBlock.Insert(valueToInsert) != BlockInsertResult.Success)
-            {
+            if (newBlock.Insert(valueToInsert) != BlockInsertResult.Success) {
                 throw new InvalidOperationException("This is impossible");
             }
 
