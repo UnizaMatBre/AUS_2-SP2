@@ -1,2 +1,4 @@
 <Solution>
+  <Project Path="Filestorage/Filestorage.csproj" />
+  <Project Path="FilestorageTests/FilestorageTests.csproj" />
 </Solution>
