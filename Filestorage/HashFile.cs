@@ -75,7 +75,13 @@ public class HashFile<TValue> {
             equalityHasher: equalityHasher
         );
     }
-    
+
+
+    public static HashFile<TValue> FromHashFileStream(Stream sourceStream) {
+        
+        
+        throw new NotImplementedException();
+    }
     
     
     //* Transform block index into byte offset in stream
