@@ -191,7 +191,7 @@ public class HashFile<TValue> {
 
         // handle block by spliting it into two
         // first goes to space of block we split, second one goes into free space left 
-        // if split sill did not create space for valueToInsert, split further until it does
+        // if split still did not create space for valueToInsert, split further until it does
         var currentLeaf = valueToInsertLeaf;
 
         while (true) {
@@ -225,35 +225,39 @@ public class HashFile<TValue> {
             var valueToInsertTargetLeaf = isOne ? newOneLeaf : newZeroLeaf;
             insertResult = valueToInsertTargetBlock.Insert(valueToInsert);
 
-            // if success, just write blocks into the memory and save
-            if (insertResult == BlockInsertResult.Success) {
+            switch (insertResult) {
                 
-                // put "zero" block into the place of original block that was split
-                this._WriteBlockAt(valueToInsertLeaf.BlockIndex, zeroBlock);
-                newZeroLeaf.BlockIndex = valueToInsertLeaf.BlockIndex;
-                newZeroLeaf.BlockItemCount = zeroBlock.GetItemCount();
+                // if success, just write blocks into the memory and save
+                case BlockInsertResult.Success: {
+                    // put "zero" block into the place of original block that was split
+                    this._WriteBlockAt(valueToInsertLeaf.BlockIndex, zeroBlock);
+                    newZeroLeaf.BlockIndex = valueToInsertLeaf.BlockIndex;
+                    newZeroLeaf.BlockItemCount = zeroBlock.GetItemCount();
 
-                // put "one" block into first free space we find
-                var oneBlockIndex = this._WriteBlockIntoFreeSpace(oneBlock);
-                newOneLeaf.BlockIndex = oneBlockIndex;
-                newOneLeaf.BlockItemCount = oneBlock.GetItemCount();
+                    // put "one" block into first free space we find
+                    var oneBlockIndex = this._WriteBlockIntoFreeSpace(oneBlock);
+                    newOneLeaf.BlockIndex = oneBlockIndex;
+                    newOneLeaf.BlockItemCount = oneBlock.GetItemCount();
                 
-                return true;
+                    return true;
+                }
+                
+                // if duplicate, what
+                case BlockInsertResult.DuplicateItem: {
+                    throw new InvalidOperationException("This is impossible");
+                }
+                
+                
+                // if full block, split it further
+                case BlockInsertResult.FullBlock: {
+                    currentLeaf = valueToInsertTargetLeaf;
+                    continue;
+                }
+                
+                default: {
+                    throw new InvalidOperationException($"Enum value {insertResult} is not supported");
+                }
             }
-            
-            // if duplicate, what
-            if (insertResult == BlockInsertResult.DuplicateItem) {
-                throw new InvalidOperationException("This is impossible");
-            }
-
-            // if full block, split it further
-            if (insertResult == BlockInsertResult.FullBlock) {
-                currentLeaf = valueToInsertTargetLeaf;
-                continue;
-            }
-
-
-            throw new InvalidOperationException($"Enum value {insertResult} is not supported");
         }
         
     }
