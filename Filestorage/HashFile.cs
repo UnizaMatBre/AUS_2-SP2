@@ -147,118 +147,115 @@ public class HashFile<TValue> {
     /// <exception cref="InvalidOperationException">Impossible load of newly allocated block that was full happened</exception>
     public bool Insert(TValue valueToInsert) {
         var valueToInsertHash = this._equalityHasher.GetHashCode(valueToInsert);
+        
+        // get trie leaf for valueToInsert hash
+        var valueToInsertLeaf = this._root.GetLeafFor(valueToInsertHash);
 
-        // iterate until successful insert
-        while (true) {
+        // handle non-allocated block
+        if (valueToInsertLeaf.BlockIndex == -1) {
 
-            // get trie leaf for valueToInsert hash
-            var valueToInsertLeaf = this._root.GetLeafFor(valueToInsertHash);
+            // create new block
+            var newBlock = HashFileBlock<TValue>.MakeEmpty(
+                this._blockItemCapacity, this._equalityHasher
+            );
 
-            // handle non-allocated block
-            if (valueToInsertLeaf.BlockIndex == -1) {
-
-                // create new block
-                var newBlock = HashFileBlock<TValue>.MakeEmpty(
-                    this._blockItemCapacity, this._equalityHasher
-                );
-
-                // insert value into it
-                if (newBlock.Insert(valueToInsert) != BlockInsertResult.Success)
-                {
-                    throw new InvalidOperationException("This is impossible");
-                }
-
-                // write it into the first free space and initialize its leaf to proper values
-                var newBlockIndex = this._WriteBlockIntoFreeSpace(newBlock);
-                valueToInsertLeaf.BlockIndex = newBlockIndex;
-                valueToInsertLeaf.BlockItemCount = 1;
-
-                return true;
+            // insert value into it
+            if (newBlock.Insert(valueToInsert) != BlockInsertResult.Success)
+            {
+                throw new InvalidOperationException("This is impossible");
             }
 
-            // handle allocated block
-            var valueToInsertBlock = this._ReadBlockAt(valueToInsertLeaf.BlockIndex);
-            var insertResult = valueToInsertBlock.Insert(valueToInsert);
+            // write it into the first free space and initialize its leaf to proper values
+            var newBlockIndex = this._WriteBlockIntoFreeSpace(newBlock);
+            valueToInsertLeaf.BlockIndex = newBlockIndex;
+            valueToInsertLeaf.BlockItemCount = 1;
 
-            // if successfully inserted, write block and return true
-            if (insertResult == BlockInsertResult.Success) {
-                valueToInsertLeaf.BlockItemCount++;
-                this._WriteBlockAt(valueToInsertLeaf.BlockIndex, valueToInsertBlock);
-                return true;
-            }
-
-            // if duplicate, just return false
-            if (insertResult == BlockInsertResult.DuplicateItem) {
-                return false;
-            }
-
-            // handle block by spliting it into two
-            // first goes to space of block we split, second one goes into free space left 
-            // if split sill did not create space for valueToInsert, split further until it does
-            var currentLeaf = valueToInsertLeaf;
-
-            while (true) {
-                var newInternalNode = currentLeaf.Split();
-                var newZeroLeaf = (LeafTrieIndexNode)newInternalNode.Zero;
-                var newOneLeaf = (LeafTrieIndexNode)newInternalNode.One;
-                var currentDepth = newInternalNode.Depth;
-
-                // handle case where currentLeaf was root
-                if (currentLeaf.Parent is null) {
-                    this._root = newInternalNode;
-                }
-
-                // construct new potential blocks (one for 0 bit, other for 1 bit)
-                var zeroBlock = HashFileBlock<TValue>.MakeEmpty(this._blockItemCapacity, this._equalityHasher);
-                var oneBlock = HashFileBlock<TValue>.MakeEmpty(this._blockItemCapacity, this._equalityHasher);
-
-                // insert all items from existing block into new blocks
-                for (int index = 0; index < valueToInsertBlock.GetItemCount(); ++index) {
-                    var currentItem = valueToInsertBlock.GetItems()[index]!;
-                    var currentItemHash = this._equalityHasher.GetHashCode(currentItem);
-                    
-                    // true = 1; false = 0
-                    var targetBlock = currentItemHash[currentDepth] ? oneBlock : zeroBlock;
-                    targetBlock.Insert(currentItem);
-                }
-
-                // try to insert the value we want to insert from the start
-                var isOne = valueToInsertHash[currentDepth];
-                var valueToInsertTargetBlock = isOne ? oneBlock : zeroBlock;
-                var valueToInsertTargetLeaf = isOne ? newOneLeaf : newZeroLeaf;
-                insertResult = valueToInsertTargetBlock.Insert(valueToInsert);
-
-                // if success, just write blocks into the memory and save
-                if (insertResult == BlockInsertResult.Success) {
-                    
-                    // put "zero" block into the place of original block that was split
-                    this._WriteBlockAt(valueToInsertLeaf.BlockIndex, zeroBlock);
-                    newZeroLeaf.BlockIndex = valueToInsertLeaf.BlockIndex;
-                    newZeroLeaf.BlockItemCount = zeroBlock.GetItemCount();
-
-                    // put "one" block into first free space we find
-                    var oneBlockIndex = this._WriteBlockIntoFreeSpace(oneBlock);
-                    newOneLeaf.BlockIndex = oneBlockIndex;
-                    newOneLeaf.BlockItemCount = oneBlock.GetItemCount();
-                    
-                    return true;
-                }
-                
-                // if duplicate, what
-                if (insertResult == BlockInsertResult.DuplicateItem) {
-                    throw new InvalidOperationException("This is impossible");
-                }
-
-                // if full block, split it further
-                if (insertResult == BlockInsertResult.FullBlock) {
-                    currentLeaf = valueToInsertTargetLeaf;
-                    continue;
-                }
-
-
-                throw new InvalidOperationException($"Enum value {insertResult} is not supported");
-            }
+            return true;
         }
+
+        // handle allocated block
+        var valueToInsertBlock = this._ReadBlockAt(valueToInsertLeaf.BlockIndex);
+        var insertResult = valueToInsertBlock.Insert(valueToInsert);
+
+        // if successfully inserted, write block and return true
+        if (insertResult == BlockInsertResult.Success) {
+            valueToInsertLeaf.BlockItemCount++;
+            this._WriteBlockAt(valueToInsertLeaf.BlockIndex, valueToInsertBlock);
+            return true;
+        }
+
+        // if duplicate, just return false
+        if (insertResult == BlockInsertResult.DuplicateItem) {
+            return false;
+        }
+
+        // handle block by spliting it into two
+        // first goes to space of block we split, second one goes into free space left 
+        // if split sill did not create space for valueToInsert, split further until it does
+        var currentLeaf = valueToInsertLeaf;
+
+        while (true) {
+            var newInternalNode = currentLeaf.Split();
+            var newZeroLeaf = (LeafTrieIndexNode)newInternalNode.Zero;
+            var newOneLeaf = (LeafTrieIndexNode)newInternalNode.One;
+            var currentDepth = newInternalNode.Depth;
+
+            // handle case where currentLeaf was root
+            if (currentLeaf.Parent is null) {
+                this._root = newInternalNode;
+            }
+
+            // construct new potential blocks (one for 0 bit, other for 1 bit)
+            var zeroBlock = HashFileBlock<TValue>.MakeEmpty(this._blockItemCapacity, this._equalityHasher);
+            var oneBlock = HashFileBlock<TValue>.MakeEmpty(this._blockItemCapacity, this._equalityHasher);
+
+            // insert all items from existing block into new blocks
+            for (int index = 0; index < valueToInsertBlock.GetItemCount(); ++index) {
+                var currentItem = valueToInsertBlock.GetItems()[index]!;
+                var currentItemHash = this._equalityHasher.GetHashCode(currentItem);
+                
+                // true = 1; false = 0
+                var targetBlock = currentItemHash[currentDepth] ? oneBlock : zeroBlock;
+                targetBlock.Insert(currentItem);
+            }
+
+            // try to insert the value we want to insert from the start
+            var isOne = valueToInsertHash[currentDepth];
+            var valueToInsertTargetBlock = isOne ? oneBlock : zeroBlock;
+            var valueToInsertTargetLeaf = isOne ? newOneLeaf : newZeroLeaf;
+            insertResult = valueToInsertTargetBlock.Insert(valueToInsert);
+
+            // if success, just write blocks into the memory and save
+            if (insertResult == BlockInsertResult.Success) {
+                
+                // put "zero" block into the place of original block that was split
+                this._WriteBlockAt(valueToInsertLeaf.BlockIndex, zeroBlock);
+                newZeroLeaf.BlockIndex = valueToInsertLeaf.BlockIndex;
+                newZeroLeaf.BlockItemCount = zeroBlock.GetItemCount();
+
+                // put "one" block into first free space we find
+                var oneBlockIndex = this._WriteBlockIntoFreeSpace(oneBlock);
+                newOneLeaf.BlockIndex = oneBlockIndex;
+                newOneLeaf.BlockItemCount = oneBlock.GetItemCount();
+                
+                return true;
+            }
+            
+            // if duplicate, what
+            if (insertResult == BlockInsertResult.DuplicateItem) {
+                throw new InvalidOperationException("This is impossible");
+            }
+
+            // if full block, split it further
+            if (insertResult == BlockInsertResult.FullBlock) {
+                currentLeaf = valueToInsertTargetLeaf;
+                continue;
+            }
+
+
+            throw new InvalidOperationException($"Enum value {insertResult} is not supported");
+        }
+        
     }
 
     public bool Update(TValue valueToUpdate, TValue newVersion) {
