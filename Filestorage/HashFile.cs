@@ -87,6 +87,7 @@ public class HashFile<TValue> {
             sourceStream.Write(intBytes);
         }
         
+        // TODO: Implement proper trie reconstruction
         var rootNode = new LeafTrieIndexNode() {
             Parent = null,
             Depth = 0,
