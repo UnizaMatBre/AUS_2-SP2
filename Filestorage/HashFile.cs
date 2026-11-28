@@ -61,6 +61,10 @@ public class HashFile<TValue> {
             BinaryPrimitives.WriteInt32LittleEndian(intBytes, blockItemCapacity);
             sourceStream.Write(intBytes);
             
+            // hash max lenght
+            BinaryPrimitives.WriteInt32LittleEndian(intBytes, equalityHasher.MaxHashLength());
+            sourceStream.Write(intBytes);
+            
             // first free block - "empty" for now
             BinaryPrimitives.WriteInt32LittleEndian(intBytes, -1);
             sourceStream.Write(intBytes);
@@ -92,7 +96,7 @@ public class HashFile<TValue> {
     
     //* Transform block index into byte offset in stream
     private int _CalculateBlockOffset(int index) {
-        var headSize = 2 * sizeof(int);
+        var headSize = 3 * sizeof(int);
         
         var offset = headSize + (index * HashFileBlock<TValue>.GetByteSize(this._serializer, this._blockItemCapacity));
 
