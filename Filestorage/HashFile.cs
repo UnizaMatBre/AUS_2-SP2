@@ -217,8 +217,7 @@ public class HashFile<TValue> {
         // calculate number of blocks in stream
         var blockSizeSum = sourceStream.Length - HashFile<TValue>.GetHeaderSize();
         var blockCount = blockSizeSum / HashFileBlock<TValue>.GetByteSize(serializer, equalityHasher, blockItemCapacity);
-        
-        // TODO: Implement trie reconstruction
+
         var rootNode = new LeafTrieIndexNode() {
             Parent = null,
             Depth = 0,
@@ -229,7 +228,7 @@ public class HashFile<TValue> {
         var newHashFile = new HashFile<TValue>(
             sourceStream: sourceStream,
             blockItemCapacity: blockItemCapacity,
-            blockCount: 0,
+            blockCount: (int)blockCount,
             rootNode: rootNode,
             serializer: serializer,
             equalityHasher: equalityHasher
