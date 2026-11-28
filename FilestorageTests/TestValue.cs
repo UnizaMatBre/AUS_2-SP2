@@ -62,6 +62,9 @@ public class TestValue
     }
 
     public class TestValueEqualityHasher : IEqualityHasher<TestValue> {
+        
+        public int MaxHashLength() => sizeof(int);
+
         public BitArray GetHashCode(TestValue value) {
 
             return value._hash;
