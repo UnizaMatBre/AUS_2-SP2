@@ -55,12 +55,13 @@ public class HashFileBlock<TValue> {
 
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
         
+        Span<byte> intBytes = stackalloc byte[sizeof(int)];
+        
         // read next free index
         int? nextFreeBlockIndex = null;
         {
-            Span<byte> itemCountBytes = stackalloc byte[sizeof(int)];
-            source.ReadExactly(itemCountBytes);
-            nextFreeBlockIndex = BinaryPrimitives.ReadInt32LittleEndian(itemCountBytes);
+            source.ReadExactly(intBytes);
+            nextFreeBlockIndex = BinaryPrimitives.ReadInt32LittleEndian(intBytes);
 
             if (nextFreeBlockIndex < 0 && nextFreeBlockIndex != -1) {
                 throw new InvalidDataException("Next free index must either be valid index (>= 0) or empty (== -1)");
@@ -75,9 +76,8 @@ public class HashFileBlock<TValue> {
         // read item count 
         int itemCount = -1;
         {
-            Span<byte> itemCountBytes = stackalloc byte[sizeof(int)];
-            source.ReadExactly(itemCountBytes);
-            itemCount = BinaryPrimitives.ReadInt32LittleEndian(itemCountBytes);
+            source.ReadExactly(intBytes);
+            itemCount = BinaryPrimitives.ReadInt32LittleEndian(intBytes);
 
             if (itemCount < 0 || itemCount > capacity) {
                 throw new InvalidDataException("Item count must be in inclusive between 0 and capacity");
