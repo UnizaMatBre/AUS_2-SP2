@@ -255,9 +255,14 @@ public class HashFile<TValue> {
         // handle non-allocated block
         if (valueToInsertLeaf.BlockIndex == -1) {
 
-            // create new block TODO: Create proper
+            // create hash prefix
+            var initialHashPrefix = valueToInsertHash.MakeRange(
+                0, valueToInsertLeaf.Depth
+            );
+            
+            // create new block 
             var newBlock = HashFileBlock<TValue>.MakeEmpty(
-                this._blockItemCapacity, new(3), this._equalityHasher
+                this._blockItemCapacity, initialHashPrefix, this._equalityHasher
             );
 
             // insert value into it
@@ -305,10 +310,18 @@ public class HashFile<TValue> {
                 this._root = newInternalNode;
             }
 
+            // construct new potential prefixes
+            var zeroBlockPrefix = valueToInsertHash
+                .MakeRange(0, currentDepth)
+                .MakeAppend(false);
+
+            var oneBlockPrefix = valueToInsertHash
+                .MakeRange(0, currentDepth)
+                .MakeAppend(true);
+            
             // construct new potential blocks (one for 0 bit, other for 1 bit)
-            // TODO: Implement proper hash prefix calculation
-            var zeroBlock = HashFileBlock<TValue>.MakeEmpty(this._blockItemCapacity, new(3), this._equalityHasher);
-            var oneBlock = HashFileBlock<TValue>.MakeEmpty(this._blockItemCapacity, new(3), this._equalityHasher);
+            var zeroBlock = HashFileBlock<TValue>.MakeEmpty(this._blockItemCapacity, zeroBlockPrefix, this._equalityHasher);
+            var oneBlock = HashFileBlock<TValue>.MakeEmpty(this._blockItemCapacity, oneBlockPrefix, this._equalityHasher);
 
             // insert all items from existing block into new blocks
             for (int index = 0; index < valueToInsertBlock.GetItemCount(); ++index) {
