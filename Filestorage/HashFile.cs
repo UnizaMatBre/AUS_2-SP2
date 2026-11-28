@@ -1,4 +1,5 @@
 ﻿using System.Buffers.Binary;
+using System.Collections;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.ComTypes;
 using CollectionsTests;
@@ -425,5 +426,54 @@ public class HashFile<TValue> {
             writeLine("");
         }
 
+    }
+
+    public bool Debug_IsValid() {
+        bool IsValidNode(TrieIndexNode node, BitArray prefix) {
+            if (node.Depth != prefix.Length) {
+                return false;
+            }
+
+            if (node is LeafTrieIndexNode leaf) {
+                // if leaf doesn't have allocated block - nothing to check, return success
+                if (leaf.BlockIndex == -1) {
+                    return true;
+                }
+
+                // if block index is outside of valid range, return failure
+                if (leaf.BlockIndex < 0 || leaf.BlockIndex >= this._blockCount) {
+                    return false;
+                }
+
+                // read block prefix from block
+                var blockPrefix = this._ReadBlockAt(leaf.BlockIndex).GetHashPrefix();
+                
+                // is block prefix lenght different from requrie one? Failure
+                if (blockPrefix.Length != prefix.Length) {
+                    return false;
+                }
+
+                // check if all bites are correct
+                for (var index = 0; index < prefix.Length; ++index) {
+                    if (blockPrefix[index] != prefix[index]) {
+                        return false;
+                    }
+                }
+
+                // if everything passed, congrats
+                return true;
+            }
+
+            if (node is not InternalTrieIndexNode internalNode) {
+                return false;
+            }
+
+            var zeroBranchFine = IsValidNode(internalNode.Zero, prefix.MakeAppend(false));
+            var oneBranchFine = IsValidNode(internalNode.One, prefix.MakeAppend(true));
+            
+            return zeroBranchFine && oneBranchFine;
+        }
+
+        return IsValidNode(this._root, new BitArray(0));
     }
 }

@@ -110,6 +110,13 @@ public class FunctionalityTester {
             
             
             var chance = actionRandom.NextDouble();
+
+            if (counter % 20 == 0) {
+                if (this._hashFile.Debug_IsValid() == false) {
+                    throw new InvalidDataException($"[{this._mainCounter}] {this._name} Validity failed => Validation of hash file failed");
+
+                }
+            }
             
             if (counter % (iterationCount / 100) == 0) {
                 Console.WriteLine($"Iteration: {counter}");
