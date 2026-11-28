@@ -51,6 +51,62 @@ public class HashFile<TValue> {
         this._firstFreeBlockIndex = null;
     }
 
+    /// <summary>
+    /// TODO: I donpt like this approach, but better than nothing
+    /// </summary>
+    private void _InitializeTrie() {
+        this._root = new LeafTrieIndexNode() {
+            Parent = null,
+            Depth = 0,
+            BlockItemCount = -1,
+            BlockIndex = -1,
+        };
+        
+        for (int blockIndex = 0; blockIndex < this._blockCount; ++blockIndex) {
+
+            // read current block
+            var currentBlock = this._ReadBlockAt(blockIndex);
+
+            // get important values
+            var currentBlockHashPrefix = currentBlock.GetHashPrefix();
+
+            var currentNode = this._root;
+            
+            foreach (bool isOne in currentBlockHashPrefix) {
+                // is leaf? split it and travel deeeper
+                if (currentNode is LeafTrieIndexNode leafNode) {
+                    currentNode = leafNode.Split();
+
+                    // handle case of root being split
+                    if (currentNode.Position == TrieNodePosition.InRoot) {
+                        this._root = currentNode;
+                    }
+                }
+                
+                // is internal node? just travel deeper
+                if (currentNode is InternalTrieIndexNode internalNode) {
+                    currentNode = isOne ? internalNode.One : internalNode.Zero;
+                    continue;
+                }
+
+                throw new InvalidOperationException("Unexpected node type encountered");
+            }
+            
+            // set leaf to the values
+            if (currentNode is LeafTrieIndexNode finalLeafNode) {
+                finalLeafNode.BlockIndex = blockIndex;
+                finalLeafNode.BlockItemCount = currentBlock.GetItemCount();
+            }
+            else {
+                throw new InvalidOperationException("Unexpected node type encountered - after iteration, current node must be leaf");
+
+            }
+            
+        }
+        
+        
+    }
+
 
     public static HashFile<TValue> FromUninitializedStream(Stream sourceStream, int blockItemCapacity, IStreamSerializer<TValue> serializer, IEqualityHasher<TValue> equalityHasher) {
         ArgumentNullException.ThrowIfNull(sourceStream);
@@ -95,7 +151,7 @@ public class HashFile<TValue> {
             BlockIndex = -1,
         };
 
-        return new HashFile<TValue>(
+        var newHashFile = new HashFile<TValue>(
             sourceStream: sourceStream,
             blockItemCapacity: blockItemCapacity,
             blockCount: 0,
@@ -103,6 +159,10 @@ public class HashFile<TValue> {
             serializer: serializer,
             equalityHasher: equalityHasher
         );
+        
+        newHashFile._InitializeTrie();
+
+        return newHashFile;
     }
 
 
