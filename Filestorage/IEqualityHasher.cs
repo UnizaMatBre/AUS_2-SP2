@@ -8,6 +8,8 @@ namespace Filestorage;
 /// <typeparam name="TValue">Value whose hash and equality will be computed.</typeparam>
 public interface IEqualityHasher<TValue> {
 
+    public int MaxHashLengthBytes() => this.MaxHashLength() * 8;
+    
     public int MaxHashLength();
     
     public BitArray GetHashCode(TValue value);

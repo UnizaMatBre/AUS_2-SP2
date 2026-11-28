@@ -30,7 +30,7 @@ public class HashFile<TValue> {
         this._serializer = serializer;
         this._equalityHasher = equalityHasher;
 
-        this._blockFixedSize = HashFileBlock<TValue>.GetByteSize(serializer, blockItemCapacity);
+        this._blockFixedSize = HashFileBlock<TValue>.GetByteSize(serializer, equalityHasher, blockItemCapacity);
         
         this._root = rootNode;
 

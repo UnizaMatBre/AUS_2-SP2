@@ -47,9 +47,9 @@ public class HashFileBlock<TValue> {
     /// <param name="serializer">Serializer used to serialize block's items</param>
     /// <param name="capacity">Capacity of block</param>
     /// <returns></returns>
-    public static int GetByteSize(IStreamSerializer<TValue> serializer, int capacity) {
+    public static int GetByteSize(IStreamSerializer<TValue> serializer, IEqualityHasher<TValue> equalityHasher, int capacity) {
 
-        return (2 * sizeof(int)) + (capacity * serializer.ByteSize());
+        return (3 * sizeof(int)) + (equalityHasher.MaxHashLengthBytes()) + (capacity * serializer.ByteSize());
     }
     
 
@@ -72,6 +72,24 @@ public class HashFileBlock<TValue> {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
         
         Span<byte> intBytes = stackalloc byte[sizeof(int)];
+        
+        
+        // read hash prefix
+        BitArray hashPrefix;
+        {
+            // read hash prefix lenght first (in bits, stored as int)
+            source.ReadExactly(intBytes);
+            var hashPrefixLengthBits = BinaryPrimitives.ReadInt32LittleEndian(intBytes);
+
+            // read hash prefix itself
+            var hashPrefixBytes = new byte[itemEqualityHasher.MaxHashLengthBytes()];
+            source.ReadExactly(hashPrefixBytes);
+            
+            // initialize hash prefix
+            hashPrefix = new(hashPrefixBytes) {
+                Length = hashPrefixLengthBits
+            };
+        }
         
         // read next free index
         int? nextFreeBlockIndex = null;
@@ -116,7 +134,7 @@ public class HashFileBlock<TValue> {
             itemCount: itemCount,
             equalityHasher: itemEqualityHasher,
             nextFreeBlockIndex: nextFreeBlockIndex,
-            hashPrefix: new(3) // TODO: Implement proper loading
+            hashPrefix: hashPrefix
         );
 
     }
@@ -153,6 +171,14 @@ public class HashFileBlock<TValue> {
         
         Span<byte> intBytes = stackalloc byte[sizeof(int)];
         
+        // write hash prefix length
+        BinaryPrimitives.WriteInt32LittleEndian(intBytes, this._hashPrefix.Length);
+        destination.Write(intBytes);
+        
+        // write hash prefix itself
+        var hashPrefixBytes = new byte[this._itemEqualityHasher.MaxHashLengthBytes()];
+        this._hashPrefix.CopyTo(hashPrefixBytes, 0);
+        destination.Write(hashPrefixBytes);
         
         // write next index
         BinaryPrimitives.WriteInt32LittleEndian(intBytes, this._nextFreeBlockIndex ?? -1);
