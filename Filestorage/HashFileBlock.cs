@@ -340,6 +340,8 @@ public class HashFileBlock<TValue> {
     public int GetItemCount() => this._itemCount;
 
     public TValue?[] GetItems() => this._items;
+
+    public BitArray GetHashPrefix() => this._hashPrefix;
     
     public int? GetNextFreeBlockIndex() => this._nextFreeBlockIndex;
 
