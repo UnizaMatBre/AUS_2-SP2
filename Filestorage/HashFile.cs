@@ -17,6 +17,9 @@ namespace Filestorage;
 /// <typeparam name="TValue">Type stored in hash file.</typeparam>
 public class HashFile<TValue> {
 
+    // "HashFile"
+    private static readonly byte[] MagicHeader = { 0x48, 0x61, 0x73, 0x68, 0x46, 0x69, 0x6C, 0x65 }; 
+    
     private readonly IStreamSerializer<TValue> _serializer;
     private readonly IEqualityHasher<TValue> _equalityHasher;
     
@@ -62,6 +65,10 @@ public class HashFile<TValue> {
         sourceStream.SetLength(0);
         sourceStream.Position = 0;
         
+        // write header into stream
+        
+        // write magical header
+        sourceStream.Write(HashFile<TValue>.MagicHeader);
         
         // write all values into the stream
         sourceStream.SetLength(sizeof(int) * 2);
@@ -103,7 +110,7 @@ public class HashFile<TValue> {
     
     //* Transform block index into byte offset in stream
     private int _CalculateBlockOffset(int index) {
-        var headSize = 3 * sizeof(int);
+        var headSize = HashFile<TValue>.MagicHeader.Length + (3 * sizeof(int));
         
         var offset = headSize + (index * this._blockFixedSize);
 
