@@ -92,7 +92,7 @@ public class HashFileBlock<TValue> {
         
         // skip over empty slots
         int emptySlotsCount = capacity - itemCount;
-        source.Seek(emptySlotsCount * itemSerializer.GetByteSize(), SeekOrigin.Current);
+        source.Seek(emptySlotsCount * itemSerializer.ByteSize(), SeekOrigin.Current);
 
         // create new instance
         return new HashFileBlock<TValue>(
@@ -152,7 +152,7 @@ public class HashFileBlock<TValue> {
         // Write empty slots
         int emptySlotsCount = this._itemCapacity - this._itemCount;
         
-        Span<byte> emptySlot = stackalloc byte[itemSerializer.GetByteSize()];
+        Span<byte> emptySlot = stackalloc byte[itemSerializer.ByteSize()];
         emptySlot.Clear();
 
         for (int counter = 0; counter < emptySlotsCount; ++counter) {
@@ -296,7 +296,7 @@ public class HashFileBlock<TValue> {
     
     public static int GetByteSize(IStreamSerializer<TValue> serializer, int capacity) {
 
-        return (2 * sizeof(int)) + (capacity * serializer.GetByteSize());
+        return (2 * sizeof(int)) + (capacity * serializer.ByteSize());
     }
 
 

@@ -36,7 +36,7 @@ public class TestValue
 
     public class TestValueSerializer : IStreamSerializer<TestValue> {
         
-        public int GetByteSize() => sizeof(int) * 2;
+        public int ByteSize() => sizeof(int) * 2;
 
         public TestValue Deserialize(Stream source) {
             Span<byte> intBuffer = stackalloc byte[sizeof(int)];

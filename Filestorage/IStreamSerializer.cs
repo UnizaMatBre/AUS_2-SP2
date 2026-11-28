@@ -6,7 +6,7 @@
 /// <typeparam name="TSerializable">Type that is being serialized.</typeparam>
 public interface IStreamSerializer<TSerializable> {
 
-    public int GetByteSize();
+    public int ByteSize();
 
     public TSerializable Deserialize(Stream source);
     
