@@ -143,7 +143,6 @@ public class HashFile<TValue> {
             sourceStream.Write(intBytes);
         }
         
-        // TODO: Implement proper trie reconstruction
         var rootNode = new LeafTrieIndexNode() {
             Parent = null,
             Depth = 0,
@@ -151,7 +150,7 @@ public class HashFile<TValue> {
             BlockIndex = -1,
         };
 
-        var newHashFile = new HashFile<TValue>(
+        return new HashFile<TValue>(
             sourceStream: sourceStream,
             blockItemCapacity: blockItemCapacity,
             blockCount: 0,
@@ -159,10 +158,6 @@ public class HashFile<TValue> {
             serializer: serializer,
             equalityHasher: equalityHasher
         );
-        
-        newHashFile._InitializeTrie();
-
-        return newHashFile;
     }
 
 
@@ -231,14 +226,18 @@ public class HashFile<TValue> {
             BlockIndex = -1,
         };
         
-        return new HashFile<TValue>(
+        var newHashFile = new HashFile<TValue>(
             sourceStream: sourceStream,
             blockItemCapacity: blockItemCapacity,
-            blockCount: (int)blockCount,
+            blockCount: 0,
             rootNode: rootNode,
             serializer: serializer,
             equalityHasher: equalityHasher
         );
+        
+        newHashFile._InitializeTrie();
+
+        return newHashFile;
     }
 
     public static int GetHeaderSize() {
