@@ -14,6 +14,14 @@ public enum BlockInsertResult {
 
 /// <summary>
 /// Represent interface to one hash block stored in hash file.
+/// HashFileBlock's binary has the following structure:
+/// <list type="bullet">
+///     <item>HashPrefixLength : int</item>
+///     <item>HashPrefix : BitArray[MaxHashLengthBytes]</item>
+///     <item>NextFreeIndex : int</item>
+///     <item>ItemCount : int</item>
+///     <item>Items: TValue[BlockCapacity]</item>
+/// </list>
 /// </summary>
 /// <typeparam name="TValue">Type stored in block</typeparam>
 public class HashFileBlock<TValue> {

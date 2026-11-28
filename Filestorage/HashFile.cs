@@ -6,6 +6,14 @@ namespace Filestorage;
 
 /// <summary>
 /// Represents interface into binary hashfile stored in persistent memory
+///
+/// HashFile's binary has the following structure:
+/// <list type="bullet">
+///     <item>BlockCapacity : int</item>
+///     <item>HashMaxLength : int</item>
+///     <item>FirstFreeBlock : int</item>
+///     <item>Blocks : HashFileBlock[]</item>
+/// </list>
 /// </summary>
 /// <typeparam name="TValue">Type stored in hash file.</typeparam>
 public class HashFile<TValue> {
