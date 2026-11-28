@@ -1,4 +1,5 @@
 ﻿using System.Buffers.Binary;
+using System.Runtime.InteropServices.ComTypes;
 using CollectionsTests;
 
 namespace Filestorage;
@@ -101,7 +102,7 @@ public class HashFile<TValue> {
     }
 
 
-    public static HashFile<TValue> FromHashFileStream(Stream sourceStream) {
+    public static HashFile<TValue> FromHashFileStream(Stream sourceStream, IStreamSerializer<TValue> serializer, IEqualityHasher<TValue> equalityHasher) {
         
         
         throw new NotImplementedException();
