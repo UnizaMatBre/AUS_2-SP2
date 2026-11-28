@@ -143,12 +143,12 @@ public class FunctionalityTester {
     }
     
 
-    public FunctionalityTester(String name, HashFile<TestValue> testedHashFile, Random masterRandom) {
+    public FunctionalityTester(String name, HashFile<TestValue> testedHashFile, Random masterRandom, List<TestValue>? insertedValues = null) {
         this._name = name;
         this._masterRandom = masterRandom;
         this._hashFile = testedHashFile;
 
-        this._insertedValues = new();
+        this._insertedValues = insertedValues ?? new();
         this._idCounter = 0;
     }
     
