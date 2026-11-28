@@ -1,4 +1,5 @@
 ﻿using System.Buffers.Binary;
+using System.Collections;
 using System.Runtime.CompilerServices;
 
 namespace Filestorage;
@@ -25,8 +26,10 @@ public class HashFileBlock<TValue> {
     private TValue?[] _items;
 
     private int? _nextFreeBlockIndex;
+
+    private readonly BitArray _hashPrefix;
     
-    private HashFileBlock(TValue?[] items, int itemCount, IEqualityHasher<TValue> equalityHasher, int? nextFreeBlockIndex) {
+    private HashFileBlock(TValue?[] items, int itemCount, IEqualityHasher<TValue> equalityHasher, int? nextFreeBlockIndex, BitArray hashPrefix) {
         this._items = items;
         this._itemCapacity = items.Length;
         this._itemCount = itemCount;
@@ -34,6 +37,8 @@ public class HashFileBlock<TValue> {
         this._itemEqualityHasher = equalityHasher;
 
         this._nextFreeBlockIndex = nextFreeBlockIndex;
+
+        this._hashPrefix = hashPrefix;
     }
     
 
@@ -99,7 +104,8 @@ public class HashFileBlock<TValue> {
             items: items,
             itemCount: itemCount,
             equalityHasher: itemEqualityHasher,
-            nextFreeBlockIndex: nextFreeBlockIndex
+            nextFreeBlockIndex: nextFreeBlockIndex,
+            hashPrefix: new(3) // TODO: Implement proper loading
         );
 
     }
@@ -113,7 +119,7 @@ public class HashFileBlock<TValue> {
     /// <returns>New empty instance of HashFileBlock</returns>
     /// <exception cref="ArgumentNullException">itemEqualityHasher is null</exception>
     /// <exception cref="ArgumentOutOfRangeException">Capacity is not positive</exception>
-    public static HashFileBlock<TValue> MakeEmpty(int capacity, IEqualityHasher<TValue> itemEqualityHasher) {
+    public static HashFileBlock<TValue> MakeEmpty(int capacity, BitArray hashPrefix, IEqualityHasher<TValue> itemEqualityHasher) {
         ArgumentNullException.ThrowIfNull(itemEqualityHasher);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
         
@@ -124,7 +130,8 @@ public class HashFileBlock<TValue> {
             items: items,
             itemCount: 0,
             equalityHasher: itemEqualityHasher,
-            nextFreeBlockIndex: null
+            nextFreeBlockIndex: null,
+            hashPrefix: hashPrefix
         );
     }
     
