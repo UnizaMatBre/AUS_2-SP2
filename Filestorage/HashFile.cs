@@ -15,7 +15,9 @@ public class HashFile<TValue> {
     
     private readonly Stream _sourceStream;
     private readonly int _blockItemCapacity;
-
+    private readonly int _blockFixedSize;
+    
+    
     private int _blockCount;
     
     private TrieIndexNode _root;
@@ -28,6 +30,8 @@ public class HashFile<TValue> {
         this._serializer = serializer;
         this._equalityHasher = equalityHasher;
 
+        this._blockFixedSize = HashFileBlock<TValue>.GetByteSize(serializer, blockItemCapacity);
+        
         this._root = rootNode;
 
         this._blockCount = 0;
@@ -98,7 +102,7 @@ public class HashFile<TValue> {
     private int _CalculateBlockOffset(int index) {
         var headSize = 3 * sizeof(int);
         
-        var offset = headSize + (index * HashFileBlock<TValue>.GetByteSize(this._serializer, this._blockItemCapacity));
+        var offset = headSize + (index * this._blockFixedSize);
 
         return offset;
     }
@@ -134,15 +138,10 @@ public class HashFile<TValue> {
     private int _WriteBlockIntoFreeSpace(HashFileBlock<TValue> block) {
         // TODO: Currently it just yeets block at the end - implement proper free block lookup
         
-        
-        var newBlockSize = HashFileBlock<TValue>.GetByteSize(
-            this._serializer, this._blockItemCapacity
-        );
-        
         var newBlockIndex = this._blockCount;
         
         // expand stream to accomodate new block
-        this._sourceStream.SetLength(this._sourceStream.Length + newBlockSize);
+        this._sourceStream.SetLength(this._sourceStream.Length + this._blockFixedSize);
         this._blockCount++;
         
         // write block there
