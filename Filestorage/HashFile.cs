@@ -10,7 +10,6 @@ namespace Filestorage;
 /// HashFile's binary has the following structure:
 /// <list type="bullet">
 ///     <item>BlockCapacity : int</item>
-///     <item>HashMaxLength : int</item>
 ///     <item>FirstFreeBlock : int</item>
 ///     <item>Blocks : HashFileBlock[]</item>
 /// </list>
@@ -71,10 +70,6 @@ public class HashFile<TValue> {
             
             // block capacity
             BinaryPrimitives.WriteInt32LittleEndian(intBytes, blockItemCapacity);
-            sourceStream.Write(intBytes);
-            
-            // hash max lenght
-            BinaryPrimitives.WriteInt32LittleEndian(intBytes, equalityHasher.MaxHashLength());
             sourceStream.Write(intBytes);
             
             // first free block - "empty" for now
