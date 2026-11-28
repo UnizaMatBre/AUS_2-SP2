@@ -1,4 +1,5 @@
 ﻿using System.Buffers.Binary;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.ComTypes;
 using CollectionsTests;
 
@@ -35,7 +36,7 @@ public class HashFile<TValue> {
 
     private int? _firstFreeBlockIndex;
     
-    private HashFile(Stream sourceStream, int blockItemCapacity, TrieIndexNode rootNode, IStreamSerializer<TValue> serializer, IEqualityHasher<TValue> equalityHasher) {
+    private HashFile(Stream sourceStream, int blockItemCapacity, int blockCount, TrieIndexNode rootNode, IStreamSerializer<TValue> serializer, IEqualityHasher<TValue> equalityHasher) {
         this._sourceStream = sourceStream;
         this._blockItemCapacity = blockItemCapacity;
         this._serializer = serializer;
@@ -45,7 +46,7 @@ public class HashFile<TValue> {
         
         this._root = rootNode;
 
-        this._blockCount = 0;
+        this._blockCount = blockCount;
         this._firstFreeBlockIndex = null;
     }
 
@@ -95,6 +96,7 @@ public class HashFile<TValue> {
         return new HashFile<TValue>(
             sourceStream: sourceStream,
             blockItemCapacity: blockItemCapacity,
+            blockCount: 0,
             rootNode: rootNode,
             serializer: serializer,
             equalityHasher: equalityHasher
@@ -103,15 +105,89 @@ public class HashFile<TValue> {
 
 
     public static HashFile<TValue> FromHashFileStream(Stream sourceStream, IStreamSerializer<TValue> serializer, IEqualityHasher<TValue> equalityHasher) {
+        ArgumentNullException.ThrowIfNull(sourceStream);
+        ArgumentNullException.ThrowIfNull(serializer);
+        ArgumentNullException.ThrowIfNull(equalityHasher);
+        
+        // validate stream - we need read, write and seek
+        if (!sourceStream.CanRead || !sourceStream.CanWrite || !sourceStream.CanSeek) {
+
+            throw new ArgumentException("Passed stream doesn't support required operations");
+        } 
+        
+        sourceStream.Position = 0;
+        
+        // check magical header
+        {
+            Span<byte> magicalHeaderBytes = stackalloc byte[MagicHeader.Length];
+            sourceStream.ReadExactly(magicalHeaderBytes);
+
+            for (var index = 0; index < MagicHeader.Length; ++index) {
+                if (magicalHeaderBytes[index] != MagicHeader[index]) {
+                    
+                    throw new InvalidDataException("Magical header is invalid");
+
+                }
+            }
+        }
         
         
-        throw new NotImplementedException();
+        
+        Span<byte> intBytes = stackalloc byte[sizeof(int)];
+        
+        // block capacity
+        int blockItemCapacity = -1; 
+        {
+            sourceStream.ReadExactly(intBytes);
+            blockItemCapacity = BinaryPrimitives.ReadInt32LittleEndian(intBytes);
+        }
+        
+        int? nextFreeBlockIndex = null;
+        {
+            sourceStream.ReadExactly(intBytes);
+            nextFreeBlockIndex = BinaryPrimitives.ReadInt32LittleEndian(intBytes);
+
+            if (nextFreeBlockIndex < 0 && nextFreeBlockIndex != -1) {
+                throw new InvalidDataException("Next free index must either be valid index (>= 0) or empty (== -1)");
+            }
+            
+            if (nextFreeBlockIndex == -1) {
+                nextFreeBlockIndex = null;
+            }
+
+        }
+        
+        // calculate number of blocks in stream
+        var blockSizeSum = sourceStream.Length - HashFile<TValue>.GetHeaderSize();
+        var blockCount = blockSizeSum / HashFileBlock<TValue>.GetByteSize(serializer, equalityHasher, blockItemCapacity);
+        
+        // TODO: Implement trie reconstruction
+        var rootNode = new LeafTrieIndexNode() {
+            Parent = null,
+            Depth = 0,
+            BlockItemCount = -1,
+            BlockIndex = -1,
+        };
+        
+        return new HashFile<TValue>(
+            sourceStream: sourceStream,
+            blockItemCapacity: blockItemCapacity,
+            blockCount: (int)blockCount,
+            rootNode: rootNode,
+            serializer: serializer,
+            equalityHasher: equalityHasher
+        );
+    }
+
+    public static int GetHeaderSize() {
+        
+        return HashFile<TValue>.MagicHeader.Length + (3 * sizeof(int));
     }
     
     
     //* Transform block index into byte offset in stream
     private int _CalculateBlockOffset(int index) {
-        var headSize = HashFile<TValue>.MagicHeader.Length + (3 * sizeof(int));
+        var headSize = HashFile<TValue>.GetHeaderSize();
         
         var offset = headSize + (index * this._blockFixedSize);
 
