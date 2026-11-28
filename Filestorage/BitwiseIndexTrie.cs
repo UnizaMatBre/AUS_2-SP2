@@ -2,7 +2,14 @@
 
 namespace CollectionsTests;
 
+public enum TrieNodePosition {
+    OnZero, OnOne, InRoot
+    
+}
+
 public abstract class TrieIndexNode {
+
+    public TrieNodePosition Position { get; init; } = TrieNodePosition.InRoot;
     public InternalTrieIndexNode? Parent { get; set; } = null;
     public int Depth { get; init; }
 
@@ -49,18 +56,21 @@ public sealed class LeafTrieIndexNode : TrieIndexNode {
     public InternalTrieIndexNode Split() {
         // create all needed node
         var zeroLeaf = new LeafTrieIndexNode() {
+            Position = TrieNodePosition.OnZero,
             Depth = this.Depth + 1,
             BlockIndex = -1,
             BlockItemCount = -1
         };
         
         var oneLeaf = new LeafTrieIndexNode() {
+            Position = TrieNodePosition.OnOne,
             Depth = this.Depth + 1,
             BlockIndex = -1,
             BlockItemCount = -1
         };
 
         var promotedLeaf = new InternalTrieIndexNode() {
+            Position = this.Position,
             Depth = this.Depth,
             Parent = this.Parent,
             Zero = zeroLeaf,
