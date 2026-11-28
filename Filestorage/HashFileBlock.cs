@@ -41,6 +41,17 @@ public class HashFileBlock<TValue> {
         this._hashPrefix = hashPrefix;
     }
     
+    /// <summary>
+    /// Returns byte size of hash block in binary
+    /// </summary>
+    /// <param name="serializer">Serializer used to serialize block's items</param>
+    /// <param name="capacity">Capacity of block</param>
+    /// <returns></returns>
+    public static int GetByteSize(IStreamSerializer<TValue> serializer, int capacity) {
+
+        return (2 * sizeof(int)) + (capacity * serializer.ByteSize());
+    }
+    
 
     /// <summary>
     /// Construct block from binary stream
@@ -301,10 +312,7 @@ public class HashFileBlock<TValue> {
     public void SetNextFreeBlockIndex(int? nextIndex) => this._nextFreeBlockIndex = nextIndex;
     
     
-    public static int GetByteSize(IStreamSerializer<TValue> serializer, int capacity) {
 
-        return (2 * sizeof(int)) + (capacity * serializer.ByteSize());
-    }
 
 
     public void PrintInto(Action<String> writeLine) {
