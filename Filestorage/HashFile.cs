@@ -441,9 +441,24 @@ public class HashFile<TValue> {
         throw new NotImplementedException();
     }
 
+    
     public bool Remove(TValue valueToRemove) {
+        var valueToRemoveHash = this._equalityHasher.GetHashCode(valueToRemove);
+        
+        var valueToRemoveLeaf = this._root.GetLeafFor(valueToRemoveHash);
+        if (valueToRemoveLeaf.BlockItemCount < 1) {
+            return false;
+        }
+        
+        var block = this._ReadBlockAt(valueToRemoveLeaf.BlockIndex);
 
-        throw new NotImplementedException();
+        var removeResult = block.Remove(valueToRemove);
+        if (removeResult == false) {
+            return false;
+        }
+        
+        // TODO: Implement proper removal
+        return true;
     }
 
     public bool TryFind(TValue valueToFind, out TValue? result) {
