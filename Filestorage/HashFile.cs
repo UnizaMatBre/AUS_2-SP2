@@ -37,7 +37,7 @@ public class HashFile<TValue> {
 
     private int? _firstFreeBlockIndex;
     
-    private HashFile(Stream sourceStream, int blockItemCapacity, int blockCount, TrieIndexNode rootNode, IStreamSerializer<TValue> serializer, IEqualityHasher<TValue> equalityHasher) {
+    private HashFile(Stream sourceStream, int blockItemCapacity, int blockCount, int? firstFreeBlockIndex, TrieIndexNode rootNode, IStreamSerializer<TValue> serializer, IEqualityHasher<TValue> equalityHasher) {
         this._sourceStream = sourceStream;
         this._blockItemCapacity = blockItemCapacity;
         this._serializer = serializer;
@@ -48,7 +48,7 @@ public class HashFile<TValue> {
         this._root = rootNode;
 
         this._blockCount = blockCount;
-        this._firstFreeBlockIndex = null;
+        this._firstFreeBlockIndex = firstFreeBlockIndex;
     }
 
     /// <summary>
@@ -154,6 +154,7 @@ public class HashFile<TValue> {
             sourceStream: sourceStream,
             blockItemCapacity: blockItemCapacity,
             blockCount: 0,
+            firstFreeBlockIndex: null,
             rootNode: rootNode,
             serializer: serializer,
             equalityHasher: equalityHasher
@@ -199,17 +200,17 @@ public class HashFile<TValue> {
             blockItemCapacity = BinaryPrimitives.ReadInt32LittleEndian(intBytes);
         }
         
-        int? nextFreeBlockIndex = null;
+        int? firstFreeBlockIndex = null;
         {
             sourceStream.ReadExactly(intBytes);
-            nextFreeBlockIndex = BinaryPrimitives.ReadInt32LittleEndian(intBytes);
+            firstFreeBlockIndex = BinaryPrimitives.ReadInt32LittleEndian(intBytes);
 
-            if (nextFreeBlockIndex < 0 && nextFreeBlockIndex != -1) {
+            if (firstFreeBlockIndex < 0 && firstFreeBlockIndex != -1) {
                 throw new InvalidDataException("Next free index must either be valid index (>= 0) or empty (== -1)");
             }
             
-            if (nextFreeBlockIndex == -1) {
-                nextFreeBlockIndex = null;
+            if (firstFreeBlockIndex == -1) {
+                firstFreeBlockIndex = null;
             }
 
         }
@@ -229,6 +230,7 @@ public class HashFile<TValue> {
             sourceStream: sourceStream,
             blockItemCapacity: blockItemCapacity,
             blockCount: (int)blockCount,
+            firstFreeBlockIndex: firstFreeBlockIndex,
             rootNode: rootNode,
             serializer: serializer,
             equalityHasher: equalityHasher
