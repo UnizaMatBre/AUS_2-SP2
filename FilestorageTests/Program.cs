@@ -5,7 +5,8 @@ namespace FilestorageTests;
 class Program
 {
     static void Main(string[] args) {
-        
+
+        var masterRandom = new Random(1234);
         
         int iterationCount = 10_000;
 
@@ -16,7 +17,7 @@ class Program
                 filestream, 6, new TestValue.TestValueSerializer(), new TestValue.TestValueEqualityHasher()
             );
             
-            (new FunctionalityTester("Hash File", testHashFile, new Random(1234), insertedValues))
+            (new FunctionalityTester("Hash File", testHashFile, masterRandom, insertedValues))
                 .Run(iterationCount, new FunctionalityTester.OperationRatios(0.3, 0.2, 0.5));
         }
 
@@ -25,7 +26,7 @@ class Program
                 filestream, new TestValue.TestValueSerializer(), new TestValue.TestValueEqualityHasher()
             );
             
-            (new FunctionalityTester("Hash File", testHashFile, new Random(1234), insertedValues))
+            (new FunctionalityTester("Hash File", testHashFile, masterRandom, insertedValues))
                 .Run(iterationCount, new FunctionalityTester.OperationRatios(0.0, 0.0, 1.0));
             
         }
