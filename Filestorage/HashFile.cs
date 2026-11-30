@@ -458,8 +458,10 @@ public class HashFile<TValue> {
         if (valueToRemoveLeaf.BlockItemCount < 1) {
             return false;
         }
+
+        var valueToRemoveBlockIndex = valueToRemoveLeaf.BlockIndex;
         
-        var block = this._ReadBlockAt(valueToRemoveLeaf.BlockIndex);
+        var block = this._ReadBlockAt(valueToRemoveBlockIndex);
 
         var removeResult = block.Remove(valueToRemove);
         if (removeResult == false) {
@@ -468,11 +470,64 @@ public class HashFile<TValue> {
         
         // if block is not empty yet, we are done
         if (block.IsEmpty() == false) {
-            this._WriteBlockAt(valueToRemoveLeaf.BlockIndex, block);
+            this._WriteBlockAt(valueToRemoveBlockIndex, block);
             return true;
         }
+        
+        // set leaf as "deallocated"
+        valueToRemoveLeaf.BlockIndex = -1;
+        valueToRemoveLeaf.BlockItemCount = -1;
+        this._blockCount--;
              
-        throw new NotImplementedException();
+        // if this is last block, just shrink stream
+        if (valueToRemoveBlockIndex == this._blockCount) {
+            this._sourceStream.SetLength(
+                this._sourceStream.Length - this._blockFixedSize    
+            );
+            return true;
+        }
+        
+        // if there isn't any other free block, set this one as "first"
+        if (this._firstFreeBlockIndex is null) {
+            this._firstFreeBlockIndex = valueToRemoveBlockIndex;
+            this._StoreNextFreeIndex();
+            this._WriteBlockAt(valueToRemoveBlockIndex, block);
+            return true;
+        }
+        
+        // if there is already free block index, BUT this one is before it, replace it
+        if (this._firstFreeBlockIndex > valueToRemoveBlockIndex) {
+            var oldFirst = (int)this._firstFreeBlockIndex!;
+            this._firstFreeBlockIndex = valueToRemoveBlockIndex;
+            this._StoreNextFreeIndex();
+            
+            block.SetNextFreeBlockIndex(oldFirst);
+            this._WriteBlockAt(valueToRemoveBlockIndex, block);
+
+            return true;
+        }
+        
+        // if there are free blocks that preceed this one, iterate until we find end
+        var currFreeIndex = (int)this._firstFreeBlockIndex;
+        
+        while (true) {
+            var currentFreeBlock = this._ReadBlockAt(currFreeIndex);
+            var nextFreeIndex = currentFreeBlock.GetNextFreeBlockIndex();
+            
+            
+            if (nextFreeIndex is null || nextFreeIndex > currFreeIndex) {
+                block.SetNextFreeBlockIndex(nextFreeIndex);
+                currentFreeBlock.SetNextFreeBlockIndex(valueToRemoveBlockIndex);
+
+                
+                this._WriteBlockAt(currFreeIndex, currentFreeBlock);
+                this._WriteBlockAt(valueToRemoveBlockIndex, block);
+
+                return true;
+            }
+
+            currFreeIndex = (int)nextFreeIndex;
+        }
     }
 
     public bool TryFind(TValue valueToFind, out TValue? result) {
