@@ -516,7 +516,7 @@ public class HashFile<TValue> {
             var nextFreeIndex = currentFreeBlock.GetNextFreeBlockIndex();
             
             
-            if (nextFreeIndex is null || nextFreeIndex > currFreeIndex) {
+            if (nextFreeIndex is null || nextFreeIndex > valueToRemoveBlockIndex) {
                 block.SetNextFreeBlockIndex(nextFreeIndex);
                 currentFreeBlock.SetNextFreeBlockIndex(valueToRemoveBlockIndex);
 
