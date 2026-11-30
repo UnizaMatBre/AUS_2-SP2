@@ -586,7 +586,7 @@ public class HashFile<TValue> {
                     return true;
                 }
 
-                // if block index is outside of valid range, return failure
+                // if block index is outside valid range, return failure
                 if (leaf.BlockIndex < 0 || leaf.BlockIndex >= this._blockCount) {
                     return false;
                 }
