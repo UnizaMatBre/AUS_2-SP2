@@ -307,10 +307,18 @@ public class HashFile<TValue> {
 
             return newBlockIndex;
         }
+
+        var firstFreeIndexNotNull = (int)this._firstFreeBlockIndex;
         
+        // fetch first free block and use it
+        var firstFreeBlock = this._ReadBlockAt( firstFreeIndexNotNull );
+        this._firstFreeBlockIndex = firstFreeBlock.GetNextFreeBlockIndex();
+        firstFreeBlock.SetNextFreeBlockIndex(null);
         
-       
-        throw new NotImplementedException();
+        this._StoreNextFreeIndex();
+        this._WriteBlockAt(firstFreeIndexNotNull, block);
+
+        return firstFreeIndexNotNull;
     }
     
     
