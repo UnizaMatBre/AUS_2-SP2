@@ -477,13 +477,14 @@ public class HashFile<TValue> {
         // set leaf as "deallocated"
         valueToRemoveLeaf.BlockIndex = -1;
         valueToRemoveLeaf.BlockItemCount = -1;
-        this._blockCount--;
+
              
         // if this is last block, just shrink stream
-        if (valueToRemoveBlockIndex == this._blockCount) {
+        if (valueToRemoveBlockIndex + 1 == this._blockCount) {
             this._sourceStream.SetLength(
                 this._sourceStream.Length - this._blockFixedSize    
             );
+            this._blockCount--;
             return true;
         }
         
