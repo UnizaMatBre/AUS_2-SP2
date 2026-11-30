@@ -249,7 +249,7 @@ public class HashFile<TValue> {
         
         BinaryPrimitives.WriteInt32LittleEndian(intBytes, this._firstFreeBlockIndex ?? -1);
         
-        this._sourceStream.Seek(sizeof(int), SeekOrigin.Begin);
+        this._sourceStream.Seek( MagicHeader.Length + sizeof(int), SeekOrigin.Begin);
         this._sourceStream.Write(intBytes);
     }
 
