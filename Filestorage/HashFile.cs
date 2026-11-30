@@ -620,4 +620,52 @@ public class HashFile<TValue> {
 
         return IsValidNode(this._root, new BitArray(0));
     }
+
+    public bool Debug_IsFreeIndexValid() {
+        var currentFreeIndex = int.MaxValue;
+        if (this._firstFreeBlockIndex is int firstFreeBlockIndex) {
+            if (firstFreeBlockIndex < 0 || firstFreeBlockIndex >= this._blockCount) {
+                return false;
+            }
+
+            currentFreeIndex = firstFreeBlockIndex;
+        }
+        
+        
+        for (var index = 0; index < this._blockCount; ++index) {
+            var currentBlock = this._ReadBlockAt(index);
+
+            if (currentFreeIndex != index) {
+                if (currentBlock.IsEmpty()) {
+                    return false;
+                }
+
+                continue;
+            }
+           
+
+            if (currentBlock.IsEmpty() == false) {
+                return false;
+            }
+
+            var nextFreeIndex = int.MaxValue;
+            if (currentBlock.GetNextFreeBlockIndex() is int nextFreeActualInt) {
+                if (nextFreeActualInt < 0 || nextFreeActualInt >= this._blockCount) {
+                    return false;
+                }
+                
+                nextFreeIndex = nextFreeActualInt;
+            }
+            
+            
+            if (currentFreeIndex >= nextFreeIndex) {
+                return false;
+            }
+
+            currentFreeIndex = nextFreeIndex;
+        }
+
+
+        return true;
+    }
 }

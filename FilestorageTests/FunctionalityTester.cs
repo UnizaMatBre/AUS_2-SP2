@@ -141,6 +141,10 @@ public class FunctionalityTester {
                 if (this._hashFile.Debug_IsTrieValid() == false) {
                     throw new InvalidDataException($"[{this._mainCounter}] {this._name} Validity failed => Validation of trie tree of hashfile failed");
                 }
+                
+                if (this._hashFile.Debug_IsFreeIndexValid() == false) {
+                    throw new InvalidDataException($"[{this._mainCounter}] {this._name} Validity failed => Index of free blocks is no valid");
+                }
             }
             
             if (counter % (iterationCount / 100) == 0) {
