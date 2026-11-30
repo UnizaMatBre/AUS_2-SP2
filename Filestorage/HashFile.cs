@@ -587,6 +587,7 @@ public class HashFile<TValue> {
 
     }
 
+    //* AI (002): AI generated this method
     public bool Debug_IsTrieValid() {
         bool IsValidNode(TrieIndexNode node, BitArray prefix) {
             if (node.Depth != prefix.Length) {
