@@ -457,8 +457,13 @@ public class HashFile<TValue> {
             return false;
         }
         
-        // TODO: Implement proper removal
-        return true;
+        // if block is not empty yet, we are done
+        if (block.IsEmpty() == false) {
+            this._WriteBlockAt(valueToRemoveLeaf.BlockIndex, block);
+            return true;
+        }
+
+        throw new NotImplementedException();
     }
 
     public bool TryFind(TValue valueToFind, out TValue? result) {
