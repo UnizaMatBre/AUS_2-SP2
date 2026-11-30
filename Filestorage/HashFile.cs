@@ -243,8 +243,17 @@ public class HashFile<TValue> {
         
         return HashFile<TValue>.MagicHeader.Length + (3 * sizeof(int));
     }
-    
-    
+
+    private void _StoreNextFreeIndex() {
+        Span<byte> intBytes = stackalloc byte[sizeof(int)];
+        
+        BinaryPrimitives.WriteInt32LittleEndian(intBytes, this._firstFreeBlockIndex ?? -1);
+        
+        this._sourceStream.Seek(sizeof(int), SeekOrigin.Begin);
+        this._sourceStream.Write(intBytes);
+    }
+
+
     //* Transform block index into byte offset in stream
     private int _CalculateBlockOffset(int index) {
         var headSize = HashFile<TValue>.GetHeaderSize();
@@ -462,7 +471,7 @@ public class HashFile<TValue> {
             this._WriteBlockAt(valueToRemoveLeaf.BlockIndex, block);
             return true;
         }
-
+             
         throw new NotImplementedException();
     }
 
