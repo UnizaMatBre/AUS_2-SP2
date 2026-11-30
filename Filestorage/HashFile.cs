@@ -294,18 +294,23 @@ public class HashFile<TValue> {
     
     //* Writes block into first free space it finds and returns its new index
     private int _WriteBlockIntoFreeSpace(HashFileBlock<TValue> block) {
-        // TODO: Currently it just yeets block at the end - implement proper free block lookup
+        // if there are no free blocks, create raw new block at the end of stream
+        if (this._firstFreeBlockIndex is null) {
+            var newBlockIndex = this._blockCount;
         
-        var newBlockIndex = this._blockCount;
+            // expand stream to accomodate new block
+            this._sourceStream.SetLength(this._sourceStream.Length + this._blockFixedSize);
+            this._blockCount++;
         
-        // expand stream to accomodate new block
-        this._sourceStream.SetLength(this._sourceStream.Length + this._blockFixedSize);
-        this._blockCount++;
-        
-        // write block there
-        this._WriteBlockAt(newBlockIndex, block);
+            // write block there
+            this._WriteBlockAt(newBlockIndex, block);
 
-        return newBlockIndex;
+            return newBlockIndex;
+        }
+        
+        
+       
+        throw new NotImplementedException();
     }
     
     
