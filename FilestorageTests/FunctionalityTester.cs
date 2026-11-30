@@ -89,25 +89,50 @@ public class FunctionalityTester {
         
         this._counters["Find"]++;
 
+        // first check valid find
         var valueToFindIndex = this._valueRandom.Next(this._insertedValues.Count);
         var valueToFind = this._insertedValues[valueToFindIndex];
 
         var wasFound = this._hashFile.TryFind(valueToFind, out TestValue? result);
         if (!wasFound) {
-            throw new InvalidDataException($"[{this._mainCounter}] {this._name} Find failed => Data {valueToFind} was not found");
+            throw new InvalidDataException(
+                $"[{this._mainCounter}] {this._name} Find failed => Data {valueToFind} was not found"
+            );
 
         }
 
         if (result is null) {
-            throw new InvalidDataException($"[{this._mainCounter}] {this._name} Find failed => Data {valueToFind} was not found despite status saying otherwise.");
+            throw new InvalidDataException(
+                $"[{this._mainCounter}] {this._name} Find failed => Data {valueToFind} was not found despite status saying otherwise."
+            );
 
         }
-        
- 
-        if (result.GetIdentifier() != valueToFind.GetIdentifier()) {
-            throw new InvalidDataException($"[{this._mainCounter}] {this._name} Find failed => Data {valueToFind} was not found, data {result} was found instead.");
 
-        }  
+
+        if (result.GetIdentifier() != valueToFind.GetIdentifier()) {
+            throw new InvalidDataException(
+                $"[{this._mainCounter}] {this._name} Find failed => Data {valueToFind} was not found, data {result} was found instead."
+            );
+
+        }
+
+        
+        // then check invalid find
+        var invalidValueToFind = new TestValue(
+            valueToFind.GetIdentifier(),
+            valueToFind.GetPayload(),
+            1
+        );
+        
+        wasFound = this._hashFile.TryFind(invalidValueToFind, out var _);
+        if (wasFound) {
+            throw new InvalidDataException(
+                $"[{this._mainCounter}] {this._name} Find failed => Invalid Data {invalidValueToFind} was found"
+            );
+        }
+
+
+
     }
     
     
