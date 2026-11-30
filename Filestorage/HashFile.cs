@@ -572,7 +572,7 @@ public class HashFile<TValue> {
 
     }
 
-    public bool Debug_IsValid() {
+    public bool Debug_IsTrieValid() {
         bool IsValidNode(TrieIndexNode node, BitArray prefix) {
             if (node.Depth != prefix.Length) {
                 return false;
