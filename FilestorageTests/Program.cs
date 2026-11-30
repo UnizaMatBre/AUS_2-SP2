@@ -17,7 +17,7 @@ class Program
             );
             
             (new FunctionalityTester("Hash File", testHashFile, new Random(1234), insertedValues))
-                .Run(iterationCount, new FunctionalityTester.OperationRatios(0.3, 0.7));
+                .Run(iterationCount, new FunctionalityTester.OperationRatios(0.3, 0.2, 0.5));
         }
 
         using (var filestream = new FileStream("hashfile.bin", FileMode.Open)) {
@@ -26,7 +26,7 @@ class Program
             );
             
             (new FunctionalityTester("Hash File", testHashFile, new Random(1234), insertedValues))
-                .Run(iterationCount, new FunctionalityTester.OperationRatios(0.0, 1.0));
+                .Run(iterationCount, new FunctionalityTester.OperationRatios(0.0, 0.0, 1.0));
             
         }
 

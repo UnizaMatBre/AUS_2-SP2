@@ -1,4 +1,5 @@
-﻿using Filestorage;
+﻿using System.Reflection;
+using Filestorage;
 
 namespace FilestorageTests;
 
@@ -7,24 +8,28 @@ public class FunctionalityTester {
     public struct OperationRatios {
 
         private readonly double _insertsChance;
+        private readonly double _removeChance;
         private readonly double _findChance;
 
 
-        public OperationRatios(double insertsChance, double findChance) {
-            var sum = insertsChance + findChance;
+
+        public OperationRatios(double insertsChance, double removeChance, double findChance) {
+            var sum = insertsChance + findChance + removeChance;
             if (Math.Abs(sum - 1.0) > 0.01) {
                 throw new ArgumentException("Chances must sum to roughly 1.0.");
             }
 
             this._insertsChance = insertsChance;
+            this._removeChance = removeChance;
             this._findChance = findChance;
         }
 
         public (double chance, Action operation)[] MakeWeights(
-            Action checkInsert, Action checkFind
+            Action checkInsert, Action checkRemove, Action checkFind
         ) {
             return [
                 (this._insertsChance, checkInsert),
+                (this._removeChance, checkRemove),
                 (this._findChance, checkFind),
             ];
         }
@@ -54,6 +59,25 @@ public class FunctionalityTester {
         }
         
         this._insertedValues.Add(newTestValue);
+    }
+
+    private void _CheckRemove() {
+        if (this._insertedValues.Count < 1) {
+            this._CheckInsert();
+            return;
+        }
+                
+        this._counters["Remove"]++;
+        
+        var valueToRemoveIndex = this._valueRandom.Next(this._insertedValues.Count);
+        var valueToRemove = this._insertedValues[valueToRemoveIndex];
+
+        var wasRemoved = this._hashFile.Remove(valueToRemove);
+        if (wasRemoved == false) {
+            throw new InvalidDataException($"[{this._mainCounter}] {this._name} Remove failed => Data {valueToRemove} was not removed");
+        }
+        
+        this._insertedValues.RemoveAt(valueToRemoveIndex);
     }
 
     private void _CheckFind() {
@@ -93,13 +117,15 @@ public class FunctionalityTester {
         // initialize counters
         this._counters = new() {
             ["Insert"] = 0,
-            ["Find"] = 0
+            ["Find"] = 0,
+            ["Remove"] = 0,
         };
         
         Console.WriteLine("");
         
         var weights = operationRatios.MakeWeights(
             checkInsert: this._CheckInsert,
+            checkRemove: this._CheckRemove,
             checkFind: this._CheckFind
         );
         
