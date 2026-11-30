@@ -50,7 +50,8 @@ public class FunctionalityTester {
 
         var newTestValue = new TestValue(
             this._idCounter++,
-            this._valueRandom.Next()
+            this._valueRandom.Next(),
+            0
         );
         
         if (this._hashFile.Insert(newTestValue) == false) {
