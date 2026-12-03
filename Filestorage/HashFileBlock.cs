@@ -226,7 +226,7 @@ public class HashFileBlock<TValue> {
         for (int index = 0; index < this._itemCount; ++index) {
             var currentItem = this._items[index]!;
 
-            if (this._itemEqualityHasher.Equals(valueToFind, currentItem)) {
+            if (this._itemEqualityHasher.AreEqual(valueToFind, currentItem)) {
                 result = currentItem;
                 return true;
             }
@@ -279,14 +279,14 @@ public class HashFileBlock<TValue> {
         ArgumentNullException.ThrowIfNull(valueToUpdate);
         ArgumentNullException.ThrowIfNull(newVersion);
 
-        if (this._itemEqualityHasher.Equals(valueToUpdate, newVersion) == false) {
+        if (this._itemEqualityHasher.AreEqual(valueToUpdate, newVersion) == false) {
             throw new ArgumentException("New version must be equal with old version we update.");
         }
 
         for (int index = 0; index < this._itemCount; ++index) {
             var currentItem = this._items[index]!;
 
-            if (this._itemEqualityHasher.Equals(valueToUpdate, currentItem)) {
+            if (this._itemEqualityHasher.AreEqual(valueToUpdate, currentItem)) {
                 this._items[index] = newVersion;
                 return true;
 
@@ -313,7 +313,7 @@ public class HashFileBlock<TValue> {
         for (int index = 0; index < this._itemCount; ++index) {
             var currentItem = this._items[index]!;
 
-            if (this._itemEqualityHasher.Equals(valueToRemove, currentItem)) {
+            if (this._itemEqualityHasher.AreEqual(valueToRemove, currentItem)) {
                 // if not last, shift all items leftward
                 if (index != this._itemCount - 1) {
                     

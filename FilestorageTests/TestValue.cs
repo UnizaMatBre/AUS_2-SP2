@@ -79,7 +79,7 @@ public class TestValue
             return value._hash;
         }
 
-        public bool Equals(TestValue a, TestValue b) {
+        public bool AreEqual(TestValue a, TestValue b) {
 
             return a._identifier == b._identifier && a._payload == b._payload && a._type == b._type;
         }

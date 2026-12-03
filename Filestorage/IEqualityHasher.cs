@@ -14,5 +14,5 @@ public interface IEqualityHasher<TValue> {
     
     public BitArray GetHashCode(TValue value);
     
-    public bool Equals(TValue a, TValue b);
+    public bool AreEqual(TValue a, TValue b);
  }
