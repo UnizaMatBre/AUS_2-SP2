@@ -19,7 +19,7 @@ public class TestValue
         this._type = type;
         
         var hash = new HashCode();
-        hash.Add(this._identifier);
+        // hash.Add(this._identifier);
         hash.Add(this._payload);
         hash.Add(this._type);
 
