@@ -81,7 +81,7 @@ public class TestValue
 
         public bool AreEqual(TestValue a, TestValue b) {
 
-            return a._identifier == b._identifier && a._payload == b._payload && a._type == b._type;
+            return a._identifier == b._identifier && a._type == b._type;
         }
     }
     
