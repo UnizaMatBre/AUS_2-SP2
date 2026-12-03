@@ -389,6 +389,22 @@ public class HashFile<TValue> {
         var currentLeaf = valueToInsertLeaf;
 
         while (true) {
+            // TODO: i am not 100% sure if this is correct
+            // If we reach maximum depth, we are over - we can't split anymore
+            if(currentLeaf.Depth >= this._equalityHasher.MaxHashLength()) {
+                if (valueToInsertLeaf.Parent is null) {
+                    this._root = valueToInsertLeaf;
+                }
+                else if (valueToInsertLeaf.Position == TrieNodePosition.OnZero) {
+                    valueToInsertLeaf.Parent.Zero = valueToInsertLeaf;
+                }
+                else {
+                    valueToInsertLeaf.Parent.One = valueToInsertLeaf;
+                }
+
+                return HashFileInsertResult.Conflict;
+            }
+            
             var newInternalNode = currentLeaf.Split();
             var newZeroLeaf = (LeafTrieIndexNode)newInternalNode.Zero;
             var newOneLeaf = (LeafTrieIndexNode)newInternalNode.One;
