@@ -28,12 +28,8 @@ class Program
         }
 
     }
-    
-    static void Main(string[] args) {
 
-        CheckOverflow();
-        
-        /*
+    static void CheckFunctionality() {
         var masterRandom = new Random(1234);
         
         int iterationCount = 10_000;
@@ -59,7 +55,11 @@ class Program
             
         }
 
+    }
+    
+    static void Main(string[] args) {
 
-*/
+        CheckOverflow();
+        CheckFunctionality();
     }
 }
