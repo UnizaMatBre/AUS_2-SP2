@@ -68,45 +68,34 @@ public class Model {
         throw new NotImplementedException();
     }
 
-    // 1
-    public IEnumerable<Location> DoGetLocations(GeoCoordinates coordinates) {
-        
-        throw new NotImplementedException();
-    }
-
-    // 2
-    public IEnumerable<Location> DoGetLocationsInCircle(GeoCoordinates centerCoord, double radius) {
+    // 1 - find locations by coordinates
+    public IEnumerable<Location> DoGetLocationsByCoordinates(GeoCoordinates coordinates) {
         
         throw new NotImplementedException();
     }
     
-    // 3
+    // 2 - create new location
     public bool DoCreateLocation(GeoCoordinates coordinates, String name, String? description, String? address) {
         
         throw new NotImplementedException();
     }
     
+ 
+    // 3 - edit information of specific location
+    public bool DoEditLocationInformation(Location targetLocation, InformationDiff infoDiff) {
+        
+        throw new NotImplementedException();
+    }
+
     
-    // 4.1 - non-coordinate edit
-    public bool DoEditLocationNonCoordinate(Location targetLocation, InformationDiff infoDiff) {
+    // 4 - find location by identifier 
+    public IEnumerable<Location> DoGetLocationsByIdentifier(int identifier) {
         
         throw new NotImplementedException();
     }
     
-    // 4.2 - coordinate edit
-    public bool DoEditLocationCoordinates(Location oldLocation, GeoCoordinates coordinates) {
-        
-        throw new NotImplementedException();
-    }
-    
-    // 5
-    public IEnumerable<Location> DoGetLocationsWithStringInName(GeoCoordinates southWest, GeoCoordinates northEast, String searchedString) {
-        
-        throw new NotImplementedException();
-    }
-    
-    // 6
-    public bool DoRemoveLocation(Location location) {
+    // 5 - remove location by identifier
+    public bool DoRemoveLocationByIdentifier(int identifier) {
 
         throw new NotImplementedException();
     }
