@@ -58,6 +58,16 @@ public class Model {
         */
     }
     
+    public IEnumerable<BlockInfo> DoGetCoordHashFileInfo() {
+        
+        throw new NotImplementedException();
+    }
+    
+    public IEnumerable<BlockInfo> DoGetIdentifierHashFileInfo() {
+        
+        throw new NotImplementedException();
+    }
+    
     public bool DoDumpDataIntoFile() {
 
         throw new NotImplementedException();

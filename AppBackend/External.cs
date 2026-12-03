@@ -184,6 +184,11 @@ public struct Location {
 }
 
 
+public struct BlockInfo {
+    // TODO: Add necessary fields in future
+}
+
+
 public static class CsvHelpers {
     public static string LocationToCsvLine(Location location) {
         var coord = location.Coordinates;
