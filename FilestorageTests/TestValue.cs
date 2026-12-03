@@ -72,7 +72,7 @@ public class TestValue
 
     public class TestValueEqualityHasher : IEqualityHasher<TestValue> {
         
-        public int MaxHashLength() => sizeof(int);
+        public int MaxHashLength() => sizeof(int) * 8; // 32 bits
 
         public BitArray GetHashCode(TestValue value) {
 
