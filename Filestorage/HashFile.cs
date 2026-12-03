@@ -6,6 +6,11 @@ using CollectionsTests;
 
 namespace Filestorage;
 
+public enum HashFileInsertResult {
+    Success,
+    DuplicateItem,
+    Conflict
+}
 
 /// <summary>
 /// Represents interface into binary hashfile stored in persistent memory
@@ -330,7 +335,7 @@ public class HashFile<TValue> {
     /// <param name="valueToInsert">Value to be inserted</param>
     /// <returns>True if value was inserted, false if duplicate was found</returns>
     /// <exception cref="InvalidOperationException">Impossible load of newly allocated block that was full happened</exception>
-    public bool Insert(TValue valueToInsert) {
+    public HashFileInsertResult Insert(TValue valueToInsert) {
         var valueToInsertHash = this._equalityHasher.GetHashCode(valueToInsert);
         
         // get trie leaf for valueToInsert hash
@@ -359,7 +364,7 @@ public class HashFile<TValue> {
             valueToInsertLeaf.BlockIndex = newBlockIndex;
             valueToInsertLeaf.BlockItemCount = 1;
 
-            return true;
+            return HashFileInsertResult.Success;
         }
 
         // handle allocated block
@@ -370,12 +375,12 @@ public class HashFile<TValue> {
         if (insertResult == BlockInsertResult.Success) {
             valueToInsertLeaf.BlockItemCount++;
             this._WriteBlockAt(valueToInsertLeaf.BlockIndex, valueToInsertBlock);
-            return true;
+            return HashFileInsertResult.Success;
         }
 
         // if duplicate, just return false
         if (insertResult == BlockInsertResult.DuplicateItem) {
-            return false;
+            return HashFileInsertResult.DuplicateItem;
         }
 
         // handle block by spliting it into two
@@ -437,7 +442,7 @@ public class HashFile<TValue> {
                     newOneLeaf.BlockIndex = oneBlockIndex;
                     newOneLeaf.BlockItemCount = oneBlock.GetItemCount();
                 
-                    return true;
+                    return HashFileInsertResult.Success;
                 }
                 
                 // if duplicate, what

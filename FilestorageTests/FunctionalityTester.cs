@@ -54,7 +54,7 @@ public class FunctionalityTester {
             0
         );
         
-        if (this._hashFile.Insert(newTestValue) == false) {
+        if (this._hashFile.Insert(newTestValue) != HashFileInsertResult.Success) {
             
             throw new InvalidDataException($"[{this._mainCounter}] {this._name} Insert Failed for data {newTestValue}");
         }
