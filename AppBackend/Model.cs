@@ -105,9 +105,32 @@ public class Model : IDisposable {
     }
     
     // 2 - create new location
-    public bool DoCreateLocation(GeoCoordinates coordinates, String name, String? description, String? address) {
+    public bool DoCreateLocation(GeoCoordinates coordinates, String name, String description, String address) {
         
-        throw new NotImplementedException();
+        var newLocation = new Location(
+            this._idCounter,
+            coordinates,
+            new LocalInformation {
+                Name = name,
+                Description = description,
+                Address = address,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            }
+        );
+        
+        // we are inserting coord first - to check if there is not duplication already
+        var coordInsertResult = this._hashFileByCoordinates.Insert(newLocation);
+        if (coordInsertResult != HashFileInsertResult.Success) {
+            return false;
+        }
+
+        var idInsertResult = this._hashFileByIdentifier.Insert(newLocation);
+        if (idInsertResult != HashFileInsertResult.Success) {
+            return false;
+        }
+        
+        return true;
     }
     
  
