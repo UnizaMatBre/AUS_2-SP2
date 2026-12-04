@@ -6,4 +6,8 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\Filestorage\Filestorage.csproj" />
+    </ItemGroup>
+
 </Project>

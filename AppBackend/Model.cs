@@ -3,7 +3,8 @@ namespace AppBackend;
 
 
 
-public class Model {
+public class Model : IDisposable {
+    
     public const long INVALID_ID = -1;
     
     private long _idCounter = 0;
@@ -109,9 +110,10 @@ public class Model {
 
         throw new NotImplementedException();
     }
-    
-    
-    
-    
-    
+
+
+    public void Dispose() {
+        
+        throw new NotImplementedException();
+    }
 }
