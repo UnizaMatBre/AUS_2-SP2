@@ -6,7 +6,7 @@ using Filestorage;
 namespace AppBackend;
 
 
-public readonly struct GeoCoordinates {
+public readonly record struct GeoCoordinates {
     public const double METERS_PER_DEGREE = 111320.0;
     
     private readonly double _latitude;

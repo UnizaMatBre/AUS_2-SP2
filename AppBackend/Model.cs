@@ -101,7 +101,13 @@ public class Model : IDisposable {
     // 1 - find locations by coordinates
     public IEnumerable<Location> DoGetLocationsByCoordinates(GeoCoordinates coordinates) {
         
-        throw new NotImplementedException();
+        var searchLocation = new Location(Model.INVALID_ID, coordinates);
+        
+        var foundLocations = this._hashFileByCoordinates.FindAll(
+            searchLocation, (location) => location.Coordinates.Equals(coordinates)
+        );
+
+        return foundLocations;
     }
     
     // 2 - create new location
