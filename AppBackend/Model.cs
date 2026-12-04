@@ -1,4 +1,6 @@
 
+using Filestorage;
+
 namespace AppBackend;
 
 
@@ -8,9 +10,26 @@ public class Model : IDisposable {
     public const long INVALID_ID = -1;
     
     private long _idCounter = 0;
+
+    private Stream _identifierHashFileStream;
+    private Stream _coorinatesHashFileStream;
+    
+    private HashFile<Location> _hashFileByIdentifier;
+    private HashFile<Location> _hashFileByCoordinates;
     
     public Model() {
-
+        this._idCounter = 0;
+        
+        this._identifierHashFileStream = new MemoryStream();
+        this._hashFileByIdentifier = HashFile<Location>.FromUninitializedStream(
+            this._identifierHashFileStream, 1, new Location.LocationSerializer(), new Location.IdentifierEqualityHasher()
+            
+        );
+        
+        this._coorinatesHashFileStream = new MemoryStream();
+        this._hashFileByCoordinates = HashFile<Location>.FromUninitializedStream(
+            this._coorinatesHashFileStream, 2, new Location.LocationSerializer(), new Location.CoordinatesEqualityHasher()
+        );
     }
     
 
@@ -114,6 +133,7 @@ public class Model : IDisposable {
 
     public void Dispose() {
         
-        throw new NotImplementedException();
+       this._coorinatesHashFileStream.Dispose();
+       this._identifierHashFileStream.Dispose();
     }
 }
