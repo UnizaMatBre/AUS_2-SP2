@@ -583,6 +583,22 @@ public class HashFile<TValue> {
         return block.TryFind(valueToFind, out result);
     }
 
+    public IEnumerable<TValue> FindAll(TValue valueToFind, Predicate<TValue> predicate) {
+        var hash = this._equalityHasher.GetHashCode(valueToFind);
+
+        // get trie leaf
+        var leaf = this._root.GetLeafFor(hash);
+        if (leaf.BlockItemCount < 1) {
+            yield break;
+        }
+
+        var block = this._ReadBlockAt(leaf.BlockIndex);
+        
+        // find item there
+        foreach (var item in block.FindBy(predicate)) {
+            yield return item;
+        }
+    }
 
     public void PrintInto(Action<String> writeLine) {
         writeLine($"---------------------------------------");

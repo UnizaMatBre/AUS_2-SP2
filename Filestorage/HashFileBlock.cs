@@ -236,6 +236,16 @@ public class HashFileBlock<TValue> {
         result = default;
         return false;
     }
+    
+    public IEnumerable<TValue> FindBy(Predicate<TValue> predicate) {
+        for (int index = 0; index < this._itemCount; ++index) {
+            var currentItem = this._items[index]!;
+
+            if (predicate(currentItem)) {
+                yield return currentItem;
+            }
+        }
+    }
 
     /// <summary>
     /// Inserts value into the block.
