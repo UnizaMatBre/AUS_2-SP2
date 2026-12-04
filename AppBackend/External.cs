@@ -1,15 +1,10 @@
+using System.Collections;
 using System.Globalization;
 using System.Security.AccessControl;
+using Filestorage;
 
 namespace AppBackend;
 
-
-
-public enum TreeChoices {
-    KdTree,
-    QuadTreeWithList,
-    QuadTreeWithKd
-}
 
 public readonly struct GeoCoordinates {
     public const double METERS_PER_DEGREE = 111320.0;
@@ -179,8 +174,57 @@ public struct Location {
 
         return $"[{this.Id}  ({coordStr})] => {infoStr}";
     }
+
+    /// <summary>
+    /// Type implementing a stream serializer for Location objects.
+    /// </summary>
+    public class LocationSerializer : IStreamSerializer<Location> {
+        public int ByteSize() {
+            throw new NotImplementedException();
+        }
+
+        public Location Deserialize(Stream source) {
+            throw new NotImplementedException();
+        }
+
+        public void Serialize(Location value, Stream destination) {
+            throw new NotImplementedException();
+        }
+    }
     
+    /// <summary>
+    /// Type implementing an equality hasher for Location objects based on their identifiers
+    /// </summary>
+    public class IdentifierEqualityHasher : IEqualityHasher<Location> {
+        public int MaxHashLength() {
+            throw new NotImplementedException();
+        }
+        
+        public BitArray GetHashCode(Location value) {
+            throw new NotImplementedException();
+        }
+
+        public bool AreEqual(Location a, Location b) {
+            throw new NotImplementedException();
+        }
+    }
     
+    /// <summary>
+    /// Type implementing an equality hasher for Location objects based on their coordinates
+    /// </summary>
+    public class CoordinatesEqualityHasher : IEqualityHasher<Location> {
+        public int MaxHashLength() {
+            throw new NotImplementedException();
+        }
+        
+        public BitArray GetHashCode(Location value) {
+            throw new NotImplementedException();
+        }
+
+        public bool AreEqual(Location a, Location b) {
+            throw new NotImplementedException();
+        }
+    }
 }
 
 
