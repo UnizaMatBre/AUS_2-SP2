@@ -36,9 +36,6 @@ public class Model : IDisposable {
 
 
     public bool DoGenerateRandomData(int locationCount) {
-        throw new NotImplementedException();
-
-        /*
         // AI GENERATED
         if (locationCount < 0) {
             return false;
@@ -75,7 +72,6 @@ public class Model : IDisposable {
         }
 
         return true;
-        */
     }
     
     public IEnumerable<BlockInfo> DoGetCoordHashFileInfo() {
