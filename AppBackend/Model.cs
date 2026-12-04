@@ -150,7 +150,14 @@ public class Model : IDisposable {
     // 4 - find location by identifier 
     public IEnumerable<Location> DoGetLocationsByIdentifier(int identifier) {
         
-        throw new NotImplementedException();
+        var searchLocation = new Location(identifier, new GeoCoordinates(0, 0));
+        
+        var wasFound = this._hashFileByIdentifier.TryFind(searchLocation, out var foundLocation);
+        if (!wasFound) {
+            yield break;
+        }
+
+        yield return foundLocation;
     }
     
     // 5 - remove location by identifier
