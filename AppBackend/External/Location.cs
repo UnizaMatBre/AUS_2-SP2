@@ -1,0 +1,198 @@
+using System.Buffers.Binary;
+using System.Collections;
+using Filestorage;
+
+namespace AppBackend.External;
+
+public struct Location {
+    public long Id;
+    
+    public GeoCoordinates Coordinates;
+    public LocalInformation? Information;
+
+    
+    public Location(ref Location other) {
+        this.Id = other.Id;
+        this.Coordinates = other.Coordinates;
+        this.Information = null;
+        
+        if (other.Information is not null) {
+            this.Information = other.Information.Copy();
+        }
+    }
+    
+    public Location(long id, GeoCoordinates coordinates, LocalInformation? information = null) {
+        this.Id = id;
+        this.Coordinates = coordinates;
+        this.Information = information;
+    }
+    
+    public Location(long id, double latitude, double longitude, LocalInformation? information = null) {
+        this.Id = id;
+        this.Coordinates = new GeoCoordinates(latitude, longitude);
+        this.Information = information;
+    }
+    
+
+    public bool HasInformation() => this.Information is not null;
+
+    public override string ToString() {
+
+        var coordStr = this.Coordinates.ToString();
+
+        var info = this.Information!;
+
+        var infoStr = $"{info.Name};{info.Address};{info.Description}";
+
+        return $"[{this.Id}  ({coordStr})] => {infoStr}";
+    }
+
+    /// <summary>
+    /// Type implementing a stream serializer for Location objects.
+    /// </summary>
+    public class LocationSerializer : IStreamSerializer<Location> {
+        private const int NameBytes = 10 * sizeof(char);
+        private const int DescriptionBytes = 12 * sizeof(char);
+        private const int AddressBytes = 10 * sizeof(char);
+        
+        public int ByteSize() {
+            return sizeof(long)                       // Id
+               + sizeof(double) * 2                 // Coordinates
+               + sizeof(byte)                       // Information presence
+               + NameBytes
+               + DescriptionBytes
+               + AddressBytes
+               + sizeof(long) * 2;                  // CreatedAt and UpdatedAt
+        }
+
+        public Location Deserialize(Stream source) {
+            ArgumentNullException.ThrowIfNull(source);
+            
+            // READ ID
+            Span<byte> longBuffer = stackalloc byte[sizeof(long)];
+
+            source.ReadExactly(longBuffer);
+            long id = BinaryPrimitives.ReadInt64LittleEndian(longBuffer);
+
+            
+            // READ COORDINATES
+            Span<byte> doubleBuffer = stackalloc byte[sizeof(double)];
+
+            source.ReadExactly(doubleBuffer);
+            double latitude = BinaryPrimitives.ReadDoubleLittleEndian(doubleBuffer);
+
+            source.ReadExactly(doubleBuffer);
+            double longitude = BinaryPrimitives.ReadDoubleLittleEndian(doubleBuffer);
+            
+            // TODO: implement serialization of strings
+            source.Seek(NameBytes + DescriptionBytes + AddressBytes, SeekOrigin.Current);
+            
+            source.ReadExactly(longBuffer);
+            long createdAtBinary = BinaryPrimitives.ReadInt64LittleEndian(longBuffer);
+            var createdAt = DateTime.FromBinary(createdAtBinary);
+            
+            source.ReadExactly(longBuffer);
+            long updatedAtBinary = BinaryPrimitives.ReadInt64LittleEndian(longBuffer);
+            var updatedAt = DateTime.FromBinary(updatedAtBinary);
+
+            return new Location {
+                Id = id,
+                Coordinates = new GeoCoordinates(latitude, longitude),
+                Information = new LocalInformation {
+                    Name = "",          // TODO: implement serialization of strings
+                    Description = "",   // TODO: implement serialization of strings
+                    Address = "",       // TODO: implement serialization of strings
+                    CreatedAt = createdAt,
+                    UpdatedAt = updatedAt
+                }
+            };
+        }
+
+        public void Serialize(Location value, Stream destination) {
+            ArgumentNullException.ThrowIfNull(destination);
+            ArgumentNullException.ThrowIfNull(value.Information, nameof(value.Information));
+            
+            Span<byte> longBuffer = stackalloc byte[ByteSize()];
+            
+            BinaryPrimitives.WriteInt64LittleEndian(longBuffer, value.Id);
+            destination.Write(longBuffer);
+            
+            Span<byte> doubleBuffer = stackalloc byte[sizeof(double)];
+            
+            BinaryPrimitives.WriteDoubleLittleEndian(
+                doubleBuffer, value.Coordinates.GetLatitude()
+            );
+            destination.Write(doubleBuffer);
+            
+            BinaryPrimitives.WriteDoubleLittleEndian(
+                doubleBuffer, value.Coordinates.GetLongitude()
+            );
+            destination.Write(doubleBuffer);
+            
+            var information = value.Information!;
+            
+            // TODO: implement serialization of strings
+            destination.Seek(NameBytes + DescriptionBytes + AddressBytes, SeekOrigin.Current);
+
+            
+            BinaryPrimitives.WriteInt64LittleEndian(
+                longBuffer, information.CreatedAt.ToBinary()
+            );
+            destination.Write(longBuffer);
+
+            BinaryPrimitives.WriteInt64LittleEndian(
+                longBuffer, information.UpdatedAt.ToBinary()
+            );
+            destination.Write(longBuffer);
+        }
+    }
+    
+    /// <summary>
+    /// Type implementing an equality hasher for Location objects based on their identifiers
+    /// </summary>
+    public class IdentifierEqualityHasher : IEqualityHasher<Location> {
+        public int MaxHashLength() => sizeof(long) * 8;
+
+        public BitArray GetHashCode(Location value) {
+            return new BitArray(
+                BitConverter.GetBytes(value.Id)
+            );
+        }
+
+        public bool AreEqual(Location a, Location b) {
+            return a.Id == b.Id;
+        }
+    }
+    
+    /// <summary>
+    /// Type implementing an equality hasher for Location objects based on their coordinates
+    /// </summary>
+    public class CoordinatesEqualityHasher : IEqualityHasher<Location> {
+        public int MaxHashLength() => sizeof(double) * 8 * 2;
+        
+        public BitArray GetHashCode(Location value) {
+            double latitude = value.Coordinates.GetLatitude();
+            double longitude = value.Coordinates.GetLongitude();
+
+            // ensure -0.0 and 0.0 produce the same hash.
+            if (latitude == 0) {
+                latitude = 0d;
+            }
+            if (longitude == 0) {
+                longitude = 0d;
+            }
+
+            // cannot be done with stackalloc sadly
+            var bytes = new byte[sizeof(double) * 2];
+            BitConverter.GetBytes(latitude).CopyTo(bytes, 0);
+            BitConverter.GetBytes(longitude).CopyTo(bytes, sizeof(double));
+
+            return new BitArray(bytes);
+        }
+
+        public bool AreEqual(Location a, Location b) {
+            // we compare identifiers only because multiple locations can have same coordinates
+            return a.Id == b.Id;
+        }
+    }
+}

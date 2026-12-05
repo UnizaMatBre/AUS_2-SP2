@@ -2,6 +2,7 @@
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using AppBackend;
+using AppBackend.External;
 using AppFrontend.Components.LocationListComponent;
 using AppFrontend.Foundation;
 using AppFrontend.ViewModels;

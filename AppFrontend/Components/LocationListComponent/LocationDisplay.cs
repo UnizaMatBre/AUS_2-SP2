@@ -1,5 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using AppBackend;
+using AppBackend.External;
 
 namespace AppFrontend.Components.LocationListComponent;
 
