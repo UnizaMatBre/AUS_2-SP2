@@ -72,22 +72,14 @@ public struct Location {
             long id = BinaryPrimitives.ReadInt64LittleEndian(longBuffer);
 
             
-            // READ COORDINATES
-            Span<byte> doubleBuffer = stackalloc byte[sizeof(double)];
-
-            source.ReadExactly(doubleBuffer);
-            double latitude = BinaryPrimitives.ReadDoubleLittleEndian(doubleBuffer);
-
-            source.ReadExactly(doubleBuffer);
-            double longitude = BinaryPrimitives.ReadDoubleLittleEndian(doubleBuffer);
-           
-            // read information
+            // read coordinates and information
+            var coords = GeoCoordinates.FromStream(source);
             var info = LocalInformation.FromStream(source);
             
 
             return new Location {
                 Id = id,
-                Coordinates = new GeoCoordinates(latitude, longitude),
+                Coordinates = coords,
                 Information = info
             };
         }
@@ -101,19 +93,8 @@ public struct Location {
             BinaryPrimitives.WriteInt64LittleEndian(longBuffer, value.Id);
             destination.Write(longBuffer);
             
-            Span<byte> doubleBuffer = stackalloc byte[sizeof(double)];
-            
-            BinaryPrimitives.WriteDoubleLittleEndian(
-                doubleBuffer, value.Coordinates.GetLatitude()
-            );
-            destination.Write(doubleBuffer);
-            
-            BinaryPrimitives.WriteDoubleLittleEndian(
-                doubleBuffer, value.Coordinates.GetLongitude()
-            );
-            destination.Write(doubleBuffer);
-            
-            value.Information!.DeserializeInto(destination);
+            value.Coordinates.SerializeInto(destination);
+            value.Information!.SerializeInto(destination);
         }
     }
     

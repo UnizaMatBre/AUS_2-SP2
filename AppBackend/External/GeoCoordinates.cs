@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+
 namespace AppBackend.External;
 
 public readonly record struct GeoCoordinates {
@@ -19,10 +21,39 @@ public readonly record struct GeoCoordinates {
         this._longitude = longitude;
     }
 
+
+    
     public GeoCoordinates(ref GeoCoordinates other) {
         this._latitude = other._latitude;
         this._longitude = other._longitude;
     }
+
+    public static GeoCoordinates FromStream(Stream source) {
+        Span<byte> doubleBuffer = stackalloc byte[sizeof(double)];
+
+        source.ReadExactly(doubleBuffer);
+        double latitude = BinaryPrimitives.ReadDoubleLittleEndian(doubleBuffer);
+
+        source.ReadExactly(doubleBuffer);
+        double longitude = BinaryPrimitives.ReadDoubleLittleEndian(doubleBuffer);
+
+        return new GeoCoordinates(latitude, longitude);
+    }
+
+    public void SerializeInto(Stream destination) {
+        Span<byte> doubleBuffer = stackalloc byte[sizeof(double)];
+            
+        BinaryPrimitives.WriteDoubleLittleEndian(
+            doubleBuffer, this._latitude
+        );
+        destination.Write(doubleBuffer);
+            
+        BinaryPrimitives.WriteDoubleLittleEndian(
+            doubleBuffer, this._longitude
+        );
+        destination.Write(doubleBuffer);
+    }
+    
     
     public double GetLatitude() => this._latitude;
     public double GetLongitude() => this._longitude;

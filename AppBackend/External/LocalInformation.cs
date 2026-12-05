@@ -87,7 +87,7 @@ public class LocalInformation {
     }
 
     
-    public void DeserializeInto(Stream destination) {
+    public void SerializeInto(Stream destination) {
         ArgumentNullException.ThrowIfNull(destination);
 
         // write name, description, address
