@@ -19,13 +19,13 @@ public class LocationDisplay {
         => $"{this.Location.Coordinates.GetLongitude():F3}";
 
     public String Name
-        => this.Location.Information!.Name;
+        => this.Location.Information!.Name.Get();
 
     public String Description
-        => this.Location.Information!.Description!;
+        => this.Location.Information!.Description.Get();
 
     public String Address
-        => this.Location.Information!.Address!;
+        => this.Location.Information!.Address.Get();
     
     
     

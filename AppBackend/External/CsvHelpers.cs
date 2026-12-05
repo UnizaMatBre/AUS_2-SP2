@@ -39,15 +39,14 @@ public static class CsvHelpers {
             CultureInfo.InvariantCulture
         );
         
-        var info = new LocalInformation {
-            Name = parts[1],
-            
-            Description = parts[2],
-            Address = parts[5],
-            
-            CreatedAt = createdAtParsed,
-            UpdatedAt = updatedAtParsed
-        };
+        var info = LocalInformation.Make(
+            parts[1],
+            parts[2],
+            parts[5]
+        );
+        
+        info.CreatedAt = createdAtParsed;
+        info.UpdatedAt = updatedAtParsed;
         
         var coordinates = new GeoCoordinates(
             double.Parse(parts[3], CultureInfo.InvariantCulture), 

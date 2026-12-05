@@ -111,16 +111,10 @@ public class Model : IDisposable {
     // 2 - create new location
     public bool DoCreateLocation(GeoCoordinates coordinates, String name, String description, String address) {
         
+        var newInfo = LocalInformation.Make(name, description, address);
+        
         var newLocation = new Location(
-            this._idCounter,
-            coordinates,
-            new LocalInformation {
-                Name = name,
-                Description = description,
-                Address = address,
-                CreatedAt = DateTime.UtcNow,
-                UpdatedAt = DateTime.UtcNow
-            }
+            this._idCounter, coordinates, newInfo
         );
         
         // we are inserting coord first - to check if there is not duplication already
@@ -133,6 +127,8 @@ public class Model : IDisposable {
         if (idInsertResult != HashFileInsertResult.Success) {
             return false;
         }
+
+        this._idCounter++;
         
         return true;
     }

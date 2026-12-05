@@ -81,9 +81,11 @@ public class LocationsUpdateNonCoordsViewModel : LocationsBaseViewModel
     }
 
     protected override void OnSelected(Location location) {
-        this.Name = location.Information!.Name;
-        this.Address = location.Information!.Address;
-        this.Description = location.Information!.Description;
+        var info = location.Information!;
+        
+        this.Name = info.Name.Get();
+        this.Address = info.Address.Get();
+        this.Description = info.Description.Get();
         this.Navigation.StatusDisplay = $"Selected location: {location.Id}";
     }
 }
