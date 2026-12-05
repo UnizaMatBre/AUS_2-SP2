@@ -10,7 +10,7 @@ public struct FixedString {
     }
     
     public FixedString(int maxLength, string characters = "") {
-        ArgumentOutOfRangeException.ThrowIfLessThan(1, maxLength, nameof(maxLength));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(1, maxLength, nameof(maxLength));
         ArgumentOutOfRangeException.ThrowIfGreaterThan(characters.Length, maxLength, nameof(characters));
         
         this._maxLength = maxLength;
@@ -18,7 +18,7 @@ public struct FixedString {
     }
     
     public void SetExc(String characters) {
-        ArgumentOutOfRangeException.ThrowIfLessThan(1, characters.Length, nameof(characters));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(characters.Length, this._maxLength, nameof(characters));
         
         this._characters = characters;
     }
