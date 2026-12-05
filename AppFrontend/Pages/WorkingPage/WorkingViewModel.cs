@@ -8,6 +8,9 @@ using AppFrontend.Pages.LocationsDisplayPage;
 using AppFrontend.Pages.LocationsRemovePage;
 using AppFrontend.ViewModels.Components;
 
+using AppBackend.External;
+
+
 namespace AppFrontend.ViewModels;
 
 public class WorkingViewModel {
