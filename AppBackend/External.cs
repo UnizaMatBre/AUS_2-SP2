@@ -66,6 +66,14 @@ public readonly record struct GeoCoordinates {
 
 public record InformationDiff(String? Name, String? Description, String? Address);
 
+/// <summary>
+/// Represents informations about specific locations.
+///
+/// The fields have following constraints
+/// + Name: max 10 characters, cannot be empty
+/// + Description: max 12 characters, can be empty
+/// + Address: max 10 characters, can be empty
+/// </summary>
 public class LocalInformation {
     private String _name;
     public String Name {
