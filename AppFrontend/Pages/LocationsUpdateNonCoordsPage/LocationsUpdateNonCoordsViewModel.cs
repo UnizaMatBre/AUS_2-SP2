@@ -4,6 +4,7 @@ using AppFrontend.Foundation;
 using AppFrontend.Pages.LocationsBasePage;
 using AppFrontend.ViewModels;
 using AppFrontend.ViewModels.Components;
+using AppBackend.External;
 
 namespace AppFrontend.Pages.LocationsDisplayPage;
 
