@@ -213,16 +213,31 @@ public struct Location {
     /// Type implementing an equality hasher for Location objects based on their coordinates
     /// </summary>
     public class CoordinatesEqualityHasher : IEqualityHasher<Location> {
-        public int MaxHashLength() {
-            throw new NotImplementedException();
-        }
+        public int MaxHashLength() => sizeof(double) * 8 * 2;
         
         public BitArray GetHashCode(Location value) {
-            throw new NotImplementedException();
+            double latitude = value.Coordinates.GetLatitude();
+            double longitude = value.Coordinates.GetLongitude();
+
+            // ensure -0.0 and 0.0 produce the same hash.
+            if (latitude == 0) {
+                latitude = 0d;
+            }
+            if (longitude == 0) {
+                longitude = 0d;
+            }
+
+            // cannot be done with stackalloc sadly
+            var bytes = new byte[sizeof(double) * 2];
+            BitConverter.GetBytes(latitude).CopyTo(bytes, 0);
+            BitConverter.GetBytes(longitude).CopyTo(bytes, sizeof(double));
+
+            return new BitArray(bytes);
         }
 
         public bool AreEqual(Location a, Location b) {
-            throw new NotImplementedException();
+            // we compare identifiers only because multiple locations can have same coordinates
+            return a.Id == b.Id;
         }
     }
 }
