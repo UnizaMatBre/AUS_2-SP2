@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="AppBackend/AppBackend.csproj" />
+  <Project Path="AppFrontend/AppFrontend.csproj" />
   <Project Path="Filestorage/Filestorage.csproj" />
   <Project Path="FilestorageTests/FilestorageTests.csproj" />
 </Solution>

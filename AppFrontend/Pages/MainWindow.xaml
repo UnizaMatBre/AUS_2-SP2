@@ -1,0 +1,56 @@
+﻿<Window x:Class="AppFrontend.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:AppFrontend"
+        xmlns:viewmodel="clr-namespace:AppFrontend.ViewModels"
+        xmlns:views="clr-namespace:AppFrontend.Views"
+        xmlns:locationsDisplayPage="clr-namespace:AppFrontend.Pages.LocationsDisplayPage"
+        xmlns:locationsUpdateCoordPage="clr-namespace:AppFrontend.Pages.LocationsUpdatePage"
+        xmlns:locationsUpdateInfoPage="clr-namespace:AppFrontend.Pages.LocationsUpdateNonCoordsPage"
+        xmlns:locationsRemovePage="clr-namespace:AppFrontend.Pages.LocationsRemovePage"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+        <Window.Resources>
+                <DataTemplate DataType="{x:Type viewmodel:TreeSelectionViewModel}">
+                        <views:TreeSelectionView/>
+                </DataTemplate>
+
+                <DataTemplate DataType="{x:Type viewmodel:WorkingViewModel}">
+                        <views:WorkingView/>
+                </DataTemplate>
+                
+                <DataTemplate DataType="{x:Type locationsDisplayPage:LocationsDisplayViewModel}">
+                        <views:LocationsDisplayView/>
+                </DataTemplate>
+
+                <DataTemplate DataType="{x:Type locationsDisplayPage:LocationsUpdateCoordsViewModel}">
+                        <locationsUpdateCoordPage:LocationsUpdateCoordsView/>
+                </DataTemplate>
+
+                <DataTemplate DataType="{x:Type locationsDisplayPage:LocationsUpdateNonCoordsViewModel}">
+                        <locationsUpdateInfoPage:LocationsUpdateNonCoordsView/>
+                </DataTemplate>
+
+                <DataTemplate DataType="{x:Type locationsRemovePage:LocationsRemoveViewModel}">
+                        <locationsRemovePage:LocationsRemoveView/>
+                </DataTemplate>
+                
+        </Window.Resources>
+        
+        <Grid>
+                <Grid.RowDefinitions>
+                        <RowDefinition Height="75" />  
+                        <RowDefinition Height="*" /> 
+                </Grid.RowDefinitions>
+                
+                <Border Grid.Column="0" BorderBrush="Red" BorderThickness="0,0,0,1">
+                        <TextBlock Text="{Binding StatusDisplay}" />
+                </Border>
+                
+                <ContentControl Grid.Row="1"
+                        Content="{Binding CurrentViewModel}"
+                />
+        </Grid>
+</Window>
