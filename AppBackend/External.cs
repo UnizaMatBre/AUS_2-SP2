@@ -196,16 +196,16 @@ public struct Location {
     /// Type implementing an equality hasher for Location objects based on their identifiers
     /// </summary>
     public class IdentifierEqualityHasher : IEqualityHasher<Location> {
-        public int MaxHashLength() {
-            throw new NotImplementedException();
-        }
-        
+        public int MaxHashLength() => sizeof(long) * 8;
+
         public BitArray GetHashCode(Location value) {
-            throw new NotImplementedException();
+            return new BitArray(
+                BitConverter.GetBytes(value.Id)
+            );
         }
 
         public bool AreEqual(Location a, Location b) {
-            throw new NotImplementedException();
+            return a.Id == b.Id;
         }
     }
     
