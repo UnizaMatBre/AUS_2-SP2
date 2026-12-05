@@ -54,7 +54,7 @@ public struct FixedString {
         this._characters = new string(characters);
     }
 
-    public void ToStream(Stream destination) {
+    public readonly void ToStream(Stream destination) {
         ArgumentNullException.ThrowIfNull(destination);
 
         using var writer = new BinaryWriter(destination, System.Text.Encoding.UTF8, leaveOpen: true);

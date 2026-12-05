@@ -42,7 +42,7 @@ public struct Location {
 
         var info = this.Information!;
 
-        var infoStr = $"{info.Name};{info.Address};{info.Description}";
+        var infoStr = $"{info.Name.Get()};{info.Address.Get()};{info.Description.Get()}";
 
         return $"[{this.Id}  ({coordStr})] => {infoStr}";
     }
