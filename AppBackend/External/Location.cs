@@ -88,7 +88,7 @@ public struct Location {
             ArgumentNullException.ThrowIfNull(destination);
             ArgumentNullException.ThrowIfNull(value.Information, nameof(value.Information));
             
-            Span<byte> longBuffer = stackalloc byte[ByteSize()];
+            Span<byte> longBuffer = stackalloc byte[sizeof(long)];
             
             BinaryPrimitives.WriteInt64LittleEndian(longBuffer, value.Id);
             destination.Write(longBuffer);
