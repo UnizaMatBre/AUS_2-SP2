@@ -5,6 +5,10 @@ public struct FixedString {
     private string _characters;
     
     
+    public static int ByteSize(int maxLength) {
+        return sizeof(int) + maxLength * sizeof(char);
+    }
+    
     public FixedString(int maxLength, string characters = "") {
         ArgumentOutOfRangeException.ThrowIfLessThan(1, maxLength, nameof(maxLength));
         ArgumentOutOfRangeException.ThrowIfGreaterThan(characters.Length, maxLength, nameof(characters));

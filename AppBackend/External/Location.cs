@@ -58,10 +58,7 @@ public struct Location {
         public int ByteSize() {
             return sizeof(long)                       // Id
                + sizeof(double) * 2                 // Coordinates
-               + sizeof(byte)                       // Information presence
-               + NameBytes
-               + DescriptionBytes
-               + AddressBytes
+               + LocalInformation.ByteSize()
                + sizeof(long) * 2;                  // CreatedAt and UpdatedAt
         }
 
@@ -83,28 +80,15 @@ public struct Location {
 
             source.ReadExactly(doubleBuffer);
             double longitude = BinaryPrimitives.ReadDoubleLittleEndian(doubleBuffer);
+           
+            // read information
+            var info = LocalInformation.FromStream(source);
             
-            // TODO: implement serialization of strings
-            source.Seek(NameBytes + DescriptionBytes + AddressBytes, SeekOrigin.Current);
-            
-            source.ReadExactly(longBuffer);
-            long createdAtBinary = BinaryPrimitives.ReadInt64LittleEndian(longBuffer);
-            var createdAt = DateTime.FromBinary(createdAtBinary);
-            
-            source.ReadExactly(longBuffer);
-            long updatedAtBinary = BinaryPrimitives.ReadInt64LittleEndian(longBuffer);
-            var updatedAt = DateTime.FromBinary(updatedAtBinary);
 
             return new Location {
                 Id = id,
                 Coordinates = new GeoCoordinates(latitude, longitude),
-                Information = new LocalInformation {
-                    Name = "",          // TODO: implement serialization of strings
-                    Description = "",   // TODO: implement serialization of strings
-                    Address = "",       // TODO: implement serialization of strings
-                    CreatedAt = createdAt,
-                    UpdatedAt = updatedAt
-                }
+                Information = info
             };
         }
 
@@ -129,21 +113,7 @@ public struct Location {
             );
             destination.Write(doubleBuffer);
             
-            var information = value.Information!;
-            
-            // TODO: implement serialization of strings
-            destination.Seek(NameBytes + DescriptionBytes + AddressBytes, SeekOrigin.Current);
-
-            
-            BinaryPrimitives.WriteInt64LittleEndian(
-                longBuffer, information.CreatedAt.ToBinary()
-            );
-            destination.Write(longBuffer);
-
-            BinaryPrimitives.WriteInt64LittleEndian(
-                longBuffer, information.UpdatedAt.ToBinary()
-            );
-            destination.Write(longBuffer);
+            value.Information!.DeserializeInto(destination);
         }
     }
     

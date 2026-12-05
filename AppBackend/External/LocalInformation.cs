@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+
 namespace AppBackend.External;
 
 /// <summary>
@@ -9,9 +11,21 @@ namespace AppBackend.External;
 /// + Address: max 10 characters, can be empty
 /// </summary>
 public class LocalInformation {
-    private readonly FixedString _name = new FixedString(10);
-    private readonly FixedString _description = new FixedString(12);
-    private readonly FixedString _address = new FixedString(10);
+    public static readonly int MaxNameLength = 10;
+    public static readonly int MaxDescriptionLength = 12;
+    public static readonly int MaxAddressLength = 10;
+
+    public static int ByteSize() {
+        return 0 
+             + FixedString.ByteSize(MaxNameLength)
+             + FixedString.ByteSize(MaxDescriptionLength)
+             + FixedString.ByteSize(MaxAddressLength)
+             + sizeof(long) * 2; // CreatedAt and UpdatedAt
+    }
+    
+    private readonly FixedString _name = new FixedString(MaxNameLength);
+    private readonly FixedString _description = new FixedString(MaxDescriptionLength);
+    private readonly FixedString _address = new FixedString(MaxAddressLength);
 
     public DateTime CreatedAt = DateTime.Now;
     public DateTime UpdatedAt = DateTime.Now;
@@ -38,7 +52,55 @@ public class LocalInformation {
         );
     }
 
+    public static LocalInformation FromStream(Stream source) {
+        ArgumentNullException.ThrowIfNull(source);
 
+        var name = new FixedString(10);
+        var description = new FixedString(12);
+        var address = new FixedString(10);
+
+        // read name, description, address
+        name.FromStream(source);
+        description.FromStream(source);
+        address.FromStream(source);
+
+        Span<byte> longBuffer = stackalloc byte[sizeof(long)];
+        
+        // read createdAt
+        source.ReadExactly(longBuffer);
+        long createdAtBinary = BinaryPrimitives.ReadInt64LittleEndian(longBuffer);
+        var createdAt = DateTime.FromBinary(createdAtBinary);
+            
+        // read updatedAt
+        source.ReadExactly(longBuffer);
+        long updatedAtBinary = BinaryPrimitives.ReadInt64LittleEndian(longBuffer);
+        var updatedAt = DateTime.FromBinary(updatedAtBinary);
+        
+        var newInfo = new LocalInformation(
+            name.Get(), description.Get(), address.Get()
+        ) {
+            CreatedAt = createdAt,
+            UpdatedAt = updatedAt
+        };
+
+        return newInfo;
+    }
+
+    
+    public void DeserializeInto(Stream destination) {
+        ArgumentNullException.ThrowIfNull(destination);
+
+        // write name, description, address
+        this._name.ToStream(destination);
+        this._description.ToStream(destination);
+        this._address.ToStream(destination);
+
+        // write createdAt and updatedAt
+        using var writer = new BinaryWriter(destination, System.Text.Encoding.UTF8, leaveOpen: true);
+        writer.Write(this.CreatedAt.ToBinary());
+        writer.Write(this.UpdatedAt.ToBinary());
+    }
+    
     public LocalInformation Copy() {
         var newLocation = new LocalInformation(
             this._name.Get(), this._description.Get(), this._address.Get()
