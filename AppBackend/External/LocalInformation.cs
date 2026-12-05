@@ -27,8 +27,8 @@ public class LocalInformation {
     private readonly FixedString _description = new FixedString(MaxDescriptionLength);
     private readonly FixedString _address = new FixedString(MaxAddressLength);
 
-    public DateTime CreatedAt = DateTime.Now;
-    public DateTime UpdatedAt = DateTime.Now;
+    public DateTime CreatedAt = DateTime.UtcNow;
+    public DateTime UpdatedAt = DateTime.UtcNow;
 
 
     public FixedString Name => _name;
