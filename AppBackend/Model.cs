@@ -144,7 +144,7 @@ public class Model : IDisposable {
 
     
     // 4 - find location by identifier 
-    public IEnumerable<Location> DoGetLocationsByIdentifier(int identifier) {
+    public IEnumerable<Location> DoGetLocationsByIdentifier(long identifier) {
         
         var searchLocation = new Location(identifier, new GeoCoordinates(0, 0));
         
@@ -157,7 +157,7 @@ public class Model : IDisposable {
     }
     
     // 5 - remove location by identifier
-    public bool DoRemoveLocationByIdentifier(int identifier) {
+    public bool DoRemoveLocationByIdentifier(long identifier) {
 
         throw new NotImplementedException();
     }
