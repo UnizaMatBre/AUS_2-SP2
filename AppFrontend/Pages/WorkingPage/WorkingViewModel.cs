@@ -99,7 +99,7 @@ public class WorkingViewModel {
                 );
                 
 
-                var result = this._model.DoGetLocations(coordinates);
+                var result = this._model.DoGetLocationsByCoordinates(coordinates);
 
 
                 this._navigation.CurrentViewModel = new LocationsDisplayViewModel(
@@ -109,111 +109,6 @@ public class WorkingViewModel {
                 return true;
             }
         });
-
-        List<string> circleSearch = ["centre_lat", "centre_lon", "radius_in_metres"];
-        
-        IEnumerable<Location> HandleCircle(Dictionary<String, String> inputs) {
-            var coordinates = new GeoCoordinates(
-                double.Parse(inputs["centre_lat"], CultureInfo.InvariantCulture),
-                double.Parse(inputs["centre_lon"], CultureInfo.InvariantCulture)
-            );
-
-            var radius = double.Parse(inputs["radius_in_metres"], CultureInfo.InvariantCulture);
-
-            return this._model.DoGetLocationsInCircle(coordinates, radius);
-        }
-        
-        
-        this.Operations.Add(new FixedOperationDescriptor {
-            Name = "Find Locations in Circle",
-            InputNames = circleSearch,
-            Execute = (inputs) => {
-
-                var result = HandleCircle(inputs);
-
-
-                this._navigation.CurrentViewModel = new LocationsDisplayViewModel(
-                    this._navigation, this._model, result
-                );
-                
-                return true;
-            }
-        });
-        
-        this.Operations.Add(new FixedOperationDescriptor {
-            Name = "Edit Information of Location",
-            InputNames = circleSearch,
-            Execute = (inputs) => {
-
-                var result = HandleCircle(inputs);
-
-
-                this._navigation.CurrentViewModel = new LocationsUpdateNonCoordsViewModel(
-                    this._navigation, this._model, result
-                );
-                
-                return true;
-            }
-        });
-        
-        this.Operations.Add(new FixedOperationDescriptor {
-            Name = "Edit Coordinates of Location",
-            InputNames = circleSearch,
-            Execute = (inputs) => {
-
-                var result = HandleCircle(inputs);
-
-
-                this._navigation.CurrentViewModel = new LocationsUpdateCoordsViewModel(
-                    this._navigation, this._model, result
-                );
-                
-                return true;
-            }
-        });
-        
-        this.Operations.Add(new FixedOperationDescriptor {
-            Name = "Find Location by Text In name",
-            InputNames = ["north_lat", "south_lat", "east_lon", "west_lon", "searched_text"],
-            Execute = (inputs) => {
-                
-                var southWest = new GeoCoordinates(
-                    latitude:  double.Parse(inputs["south_lat"], CultureInfo.InvariantCulture),
-                    longitude:  double.Parse(inputs["west_lon"], CultureInfo.InvariantCulture)
-                );
-                var northEast = new GeoCoordinates(
-                    latitude:  double.Parse(inputs["north_lat"], CultureInfo.InvariantCulture),
-                    longitude:  double.Parse(inputs["east_lon"], CultureInfo.InvariantCulture)
-                );
-
-                var result = this._model.DoGetLocationsWithStringInName(
-                    southWest, northEast, inputs["searched_text"]
-                );
-                
-                this._navigation.CurrentViewModel = new LocationsUpdateCoordsViewModel(
-                    this._navigation, this._model, result
-                );
-                
-                return true;
-            }
-        });
-        
-        this.Operations.Add(new FixedOperationDescriptor {
-            Name = "Remove Location",
-            InputNames = circleSearch,
-            Execute = (inputs) => {
-
-                var result = HandleCircle(inputs);
-
-
-                this._navigation.CurrentViewModel = new LocationsRemoveViewModel(
-                    this._navigation, this._model, result
-                );
-                
-                return true;
-            }
-        });
-        
     }
     
     private void _UpdateInputFields() {

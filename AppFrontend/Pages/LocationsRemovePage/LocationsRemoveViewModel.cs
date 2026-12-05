@@ -27,7 +27,7 @@ public class LocationsRemoveViewModel : LocationsBaseViewModel {
 
         var location = this.SelectedLocationDisplay.Location;
 
-        var success = this.Model.DoRemoveLocation(location);
+        var success = this.Model.DoRemoveLocationByIdentifier(location.Id);
         this.Navigation.NavigateToMainWorkingView();
         
         if (success == false) {

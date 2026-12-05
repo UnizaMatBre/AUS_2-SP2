@@ -17,7 +17,7 @@ public interface INavigationInterface {
 public sealed class MainWindowViewModel : INotifyPropertyChanged, INavigationInterface {
 
 
-    private Model? _model;
+    private Model _model;
     
     private object _currentViewModel;
     public object CurrentViewModel {
@@ -40,18 +40,11 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged, INavigationInt
     }
 
     public MainWindowViewModel() {
-        this._model = null;
-        this.CurrentViewModel = new TreeSelectionViewModel(this._OnSelectContinue);
+        this._model = new();
+        this.CurrentViewModel = new WorkingViewModel(this, this._model);
         this.StatusDisplay = ".......";
     }
-
-    private void _OnSelectContinue(TreeChoices choice) {
-
-        this._model = new Model(choice);
-
-        this.NavigateToMainWorkingView();
-    }
-
+    
     public void NavigateToMainWorkingView() {
         
         this.CurrentViewModel = new WorkingViewModel(this, this._model!);

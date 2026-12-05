@@ -68,7 +68,7 @@ public class LocationsUpdateNonCoordsViewModel : LocationsBaseViewModel
         
         var location = this.SelectedLocationDisplay!.Location;
         
-        var success = this.Model.DoEditLocationNonCoordinate(location, diff);
+        var success = this.Model.DoEditLocationInformation(location, diff);
         this.Navigation.NavigateToMainWorkingView();
         
         if (success == false) {

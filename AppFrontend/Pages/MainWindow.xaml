@@ -7,26 +7,17 @@
         xmlns:viewmodel="clr-namespace:AppFrontend.ViewModels"
         xmlns:views="clr-namespace:AppFrontend.Views"
         xmlns:locationsDisplayPage="clr-namespace:AppFrontend.Pages.LocationsDisplayPage"
-        xmlns:locationsUpdateCoordPage="clr-namespace:AppFrontend.Pages.LocationsUpdatePage"
         xmlns:locationsUpdateInfoPage="clr-namespace:AppFrontend.Pages.LocationsUpdateNonCoordsPage"
         xmlns:locationsRemovePage="clr-namespace:AppFrontend.Pages.LocationsRemovePage"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
         <Window.Resources>
-                <DataTemplate DataType="{x:Type viewmodel:TreeSelectionViewModel}">
-                        <views:TreeSelectionView/>
-                </DataTemplate>
-
                 <DataTemplate DataType="{x:Type viewmodel:WorkingViewModel}">
                         <views:WorkingView/>
                 </DataTemplate>
                 
                 <DataTemplate DataType="{x:Type locationsDisplayPage:LocationsDisplayViewModel}">
                         <views:LocationsDisplayView/>
-                </DataTemplate>
-
-                <DataTemplate DataType="{x:Type locationsDisplayPage:LocationsUpdateCoordsViewModel}">
-                        <locationsUpdateCoordPage:LocationsUpdateCoordsView/>
                 </DataTemplate>
 
                 <DataTemplate DataType="{x:Type locationsDisplayPage:LocationsUpdateNonCoordsViewModel}">
