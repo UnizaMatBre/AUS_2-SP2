@@ -782,9 +782,40 @@ public class HashFile<TValue> {
         }
     }
 
-
+    /// <summary>
+    /// Saves all values from the hashfile to a CSV file.
+    /// </summary>
+    /// <param name="fileName">Path to the CSV file</param>
+    /// <param name="toCsvString">Function to convert TValue into CSV line</param>
     public void DumpCsv(string fileName, Func<TValue, string> toCsvString) {
+        if (this._blockCount == 0) {
+            return;
+        }
         
-        throw new NotImplementedException();
+        using (var writer = new StreamWriter(fileName)) {
+
+
+            // iterate over all blocks and dump their items into CSV file
+            for (var index = 0; index < this._blockCount; ++index) {
+                var currentBlock = this._ReadBlockAt(index);
+
+                // dodge empty blocks
+                if (currentBlock.IsEmpty()) {
+                    continue;
+                }
+                
+                // write all items from non-empty blocks into CSV
+                for(var itemIndex = 0; itemIndex < currentBlock.GetItemCount(); ++itemIndex) {
+                    var currentItem = currentBlock.GetItems()[itemIndex]!;
+                    
+                    writer.WriteLine(toCsvString(currentItem));
+                }
+
+
+
+            }
+
+
+        }
     }
 }
