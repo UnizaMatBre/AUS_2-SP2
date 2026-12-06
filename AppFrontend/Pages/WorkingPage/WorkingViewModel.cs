@@ -9,6 +9,7 @@ using AppFrontend.Pages.LocationsRemovePage;
 using AppFrontend.ViewModels.Components;
 
 using AppBackend.External;
+using AppFrontend.Pages.BlocksDisplayPage;
 
 
 namespace AppFrontend.ViewModels;
@@ -65,6 +66,20 @@ public class WorkingViewModel {
             Name = "Dump Data Into File",
             InputNames = [],
             Execute = (_) => this._model.DoDumpDataIntoFile()
+        });
+        
+        this.Operations.Add(new FixedOperationDescriptor {
+            Name = "Print Blocks - HashFile by Id",
+            InputNames = [],
+            Execute = (_) => {
+                var result = this._model.DoGetIdentifierHashFileInfo();
+
+                this._navigation.CurrentViewModel = new BlocksDisplayViewModel(
+                    this._navigation, result
+                );
+                
+                return true;
+            }
         });
         
         this.Operations.Add(new FixedOperationDescriptor {
