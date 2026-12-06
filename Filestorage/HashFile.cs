@@ -12,6 +12,11 @@ public enum HashFileInsertResult {
     Conflict
 }
 
+public enum StreamType {
+    Initialized,
+    Uninitialized
+}
+
 /// <summary>
 /// Represents interface into binary hashfile stored in persistent memory
 ///
@@ -119,12 +124,13 @@ public class HashFile<TValue> {
         stream.Position = 0;
         
         // write header into stream
+        // write all values into the stream
+        stream.SetLength(HashFile<TValue>.MagicHeader.Length + (sizeof(int) * 2));
         
         // write magical header
         stream.Write(HashFile<TValue>.MagicHeader);
         
-        // write all values into the stream
-        stream.SetLength(sizeof(int) * 2);
+        // write values
         {
             Span<byte> intBytes = stackalloc byte[sizeof(int)];
             
@@ -138,6 +144,8 @@ public class HashFile<TValue> {
         }
     } 
 
+    
+    
     public static HashFile<TValue> FromUninitializedStream(Stream sourceStream, int blockItemCapacity, IStreamSerializer<TValue> serializer, IEqualityHasher<TValue> equalityHasher) {
         ArgumentNullException.ThrowIfNull(sourceStream);
         ArgumentNullException.ThrowIfNull(serializer);
@@ -250,6 +258,7 @@ public class HashFile<TValue> {
 
         return newHashFile;
     }
+
 
     public static int GetHeaderSize() {
         
