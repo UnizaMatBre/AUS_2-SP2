@@ -761,9 +761,25 @@ public class HashFile<TValue> {
     }
     
     
+    /// <summary>
+    /// Loads values from CSV file and inserts them into the hashfile.
+    /// </summary>
+    /// <param name="fileName">Path to the CSV file</param>
+    /// <param name="fromCsvString">Function to convert CSV line into TValue</param>
     public void LoadCsv(string fileName, Func<string, TValue> fromCsvString) {
-
-        throw new NotImplementedException();
+        this.Clear();
+        
+        using (var reader = new StreamReader(fileName)) {
+			
+            string? line;
+            while((line = reader.ReadLine()) is not null) {
+                if (string.IsNullOrWhiteSpace(line)) {
+                    continue;
+                }
+				
+                this.Insert(fromCsvString(line));
+            }
+        }
     }
 
 
