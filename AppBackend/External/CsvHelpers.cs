@@ -17,12 +17,12 @@ public static class CsvHelpers {
         var latProper = coord.GetLatitude().ToString(CultureInfo.InvariantCulture);
         var lonProper = coord.GetLongitude().ToString(CultureInfo.InvariantCulture);
         
-        // CSV: id,name,description,latitude,longitude,address,createdAt,updatedAt
-        return $"{location.Id},{info.Name},{info.Description},{latProper},{lonProper},{info.Address},{createdAtProper},{updatedAtProper}";
+        // CSV: id;name;description;latitude;longitude;address;createdAt;updatedAt
+        return $"{location.Id};{info.Name};{info.Description};{latProper};{lonProper};{info.Address};{createdAtProper};{updatedAtProper}";
     }
     
     public static Location LocationFromCsvLine(string csvLine) {
-        var parts = csvLine.Split(',');
+        var parts = csvLine.Split(';');
         if (parts.Length != 8) {
             throw new FormatException($"Invalid CSV line for Location: '{csvLine}'.");
         }
