@@ -113,6 +113,31 @@ public class HashFile<TValue> {
     }
 
 
+    private static void _InitializeStream(Stream stream, int blockItemCapacity) {
+        // clear stream
+        stream.SetLength(0);
+        stream.Position = 0;
+        
+        // write header into stream
+        
+        // write magical header
+        stream.Write(HashFile<TValue>.MagicHeader);
+        
+        // write all values into the stream
+        stream.SetLength(sizeof(int) * 2);
+        {
+            Span<byte> intBytes = stackalloc byte[sizeof(int)];
+            
+            // block capacity
+            BinaryPrimitives.WriteInt32LittleEndian(intBytes, blockItemCapacity);
+            stream.Write(intBytes);
+            
+            // first free block - "empty" for now
+            BinaryPrimitives.WriteInt32LittleEndian(intBytes, -1);
+            stream.Write(intBytes);
+        }
+    } 
+
     public static HashFile<TValue> FromUninitializedStream(Stream sourceStream, int blockItemCapacity, IStreamSerializer<TValue> serializer, IEqualityHasher<TValue> equalityHasher) {
         ArgumentNullException.ThrowIfNull(sourceStream);
         ArgumentNullException.ThrowIfNull(serializer);
@@ -125,28 +150,8 @@ public class HashFile<TValue> {
             throw new ArgumentException("Passed stream doesn't support required operations");
         } 
         
-        // clear stream
-        sourceStream.SetLength(0);
-        sourceStream.Position = 0;
-        
-        // write header into stream
-        
-        // write magical header
-        sourceStream.Write(HashFile<TValue>.MagicHeader);
-        
-        // write all values into the stream
-        sourceStream.SetLength(sizeof(int) * 2);
-        {
-            Span<byte> intBytes = stackalloc byte[sizeof(int)];
-            
-            // block capacity
-            BinaryPrimitives.WriteInt32LittleEndian(intBytes, blockItemCapacity);
-            sourceStream.Write(intBytes);
-            
-            // first free block - "empty" for now
-            BinaryPrimitives.WriteInt32LittleEndian(intBytes, -1);
-            sourceStream.Write(intBytes);
-        }
+        // initialize stream
+        HashFile<TValue>._InitializeStream(sourceStream, blockItemCapacity);
         
         var rootNode = new LeafTrieIndexNode() {
             Parent = null,
