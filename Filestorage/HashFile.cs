@@ -331,6 +331,21 @@ public class HashFile<TValue> {
         return firstFreeIndexNotNull;
     }
     
+    /// <summary>
+    /// Clears the hash file, removing all items and resetting the structure to its initial state.
+    /// </summary>
+    public void Clear() {
+        HashFile<TValue>._InitializeStream(this._sourceStream, this._blockItemCapacity);
+        this._blockCount = 0;
+        this._firstFreeBlockIndex = null;
+        
+        this._root = new LeafTrieIndexNode() {
+            Parent = null,
+            Depth = 0,
+            BlockItemCount = -1,
+            BlockIndex = -1,
+        };
+    }
     
     /// <summary>
     /// Inserts value into the heap file
