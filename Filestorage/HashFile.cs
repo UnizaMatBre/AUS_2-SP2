@@ -662,6 +662,16 @@ public class HashFile<TValue> {
 
     }
 
+    public IEnumerable<String> EnumerateBlockStringInfo() {
+        for (var index = 0; index < this._blockCount; ++index) {
+            var currentBlock = this._ReadBlockAt(index);
+            
+            
+            yield return currentBlock.ToString();
+        }
+    }
+    
+    
     //* AI (002): AI generated this method
     public bool Debug_IsTrieValid() {
         bool IsValidNode(TrieIndexNode node, BitArray prefix) {
