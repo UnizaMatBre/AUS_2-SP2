@@ -1,6 +1,7 @@
 namespace AppBackend.External;
 
-public struct FixedString {
+// this was originally a struct - but C# handles structs in stupid way, so i am forced to use class
+public class FixedString {
     private readonly int _maxLength;
     private string _characters;
     
@@ -32,7 +33,7 @@ public struct FixedString {
         return true;
     }
 
-    public readonly string Get() {
+    public string Get() {
         return this._characters;
     }
 
@@ -58,7 +59,7 @@ public struct FixedString {
         this._characters = new string(characters);
     }
 
-    public readonly void ToStream(Stream destination) {
+    public void ToStream(Stream destination) {
         ArgumentNullException.ThrowIfNull(destination);
 
         using var writer = new BinaryWriter(destination, System.Text.Encoding.UTF8, leaveOpen: true);
