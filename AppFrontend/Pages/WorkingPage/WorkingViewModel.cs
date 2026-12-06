@@ -93,7 +93,7 @@ public class WorkingViewModel {
         });
         
         this.Operations.Add(new FixedOperationDescriptor {
-            Name = "Find Location",
+            Name = "Find Location By Coordinates",
             InputNames = ["lat", "lon"],
             Execute = (inputs) => {
                 var coordinates = new GeoCoordinates(
