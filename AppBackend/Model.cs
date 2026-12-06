@@ -76,12 +76,12 @@ public class Model : IDisposable {
         return true;
     }
     
-    public IEnumerable<BlockInfo> DoGetCoordHashFileInfo() {
+    public IEnumerable<String> DoGetCoordHashFileInfo() {
         
         throw new NotImplementedException();
     }
     
-    public IEnumerable<BlockInfo> DoGetIdentifierHashFileInfo() {
+    public IEnumerable<String> DoGetIdentifierHashFileInfo() {
         
         throw new NotImplementedException();
     }
