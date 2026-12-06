@@ -739,4 +739,16 @@ public class HashFile<TValue> {
 
         return true;
     }
+    
+    
+    public void LoadCsv(string fileName, Func<string, TValue> fromCsvString) {
+
+        throw new NotImplementedException();
+    }
+
+
+    public void DumpCsv(string fileName, Func<TValue, string> toCsvString) {
+        
+        throw new NotImplementedException();
+    }
 }
