@@ -172,7 +172,7 @@ public class HashFile<TValue> {
     }
 
 
-    public static HashFile<TValue> FromHashFileStream(Stream sourceStream, IStreamSerializer<TValue> serializer, IEqualityHasher<TValue> equalityHasher) {
+    public static HashFile<TValue> FromInitializedStream(Stream sourceStream, IStreamSerializer<TValue> serializer, IEqualityHasher<TValue> equalityHasher) {
         ArgumentNullException.ThrowIfNull(sourceStream);
         ArgumentNullException.ThrowIfNull(serializer);
         ArgumentNullException.ThrowIfNull(equalityHasher);

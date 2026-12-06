@@ -46,7 +46,7 @@ class Program
         }
 
         using (var filestream = new FileStream("hashfile.bin", FileMode.Open)) {
-            var testHashFile = HashFile<TestValue>.FromHashFileStream(
+            var testHashFile = HashFile<TestValue>.FromInitializedStream(
                 filestream, new TestValue.TestValueSerializer(), new TestValue.TestValueEqualityHasher()
             );
             
