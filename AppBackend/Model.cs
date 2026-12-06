@@ -22,13 +22,13 @@ public class Model : IDisposable {
     public Model() {
         this._idCounter = 0;
         
-        this._identifierHashFileStream = new MemoryStream();
+        this._identifierHashFileStream = new FileStream("hashfile_by_identifier.bin", FileMode.OpenOrCreate, FileAccess.ReadWrite);
         this._hashFileByIdentifier = HashFile<Location>.FromUninitializedStream(
             this._identifierHashFileStream, 1, new Location.LocationSerializer(), new Location.IdentifierEqualityHasher()
             
         );
         
-        this._coorinatesHashFileStream = new MemoryStream();
+        this._coorinatesHashFileStream = new FileStream("hashfile_by_coordinates.bin", FileMode.OpenOrCreate, FileAccess.ReadWrite);
         this._hashFileByCoordinates = HashFile<Location>.FromUninitializedStream(
             this._coorinatesHashFileStream, 2, new Location.LocationSerializer(), new Location.CoordinatesEqualityHasher()
         );
