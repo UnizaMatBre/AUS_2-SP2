@@ -32,9 +32,21 @@ public class Model : IDisposable {
         this._hashFileByCoordinates = HashFile<Location>.FromUninitializedStream(
             this._coorinatesHashFileStream, 2, new Location.LocationSerializer(), new Location.CoordinatesEqualityHasher()
         );
+        
+        this._RecalculateIdCounter();
     }
     
-
+    
+    private void _RecalculateIdCounter() {
+        var highestId = -1L;
+        this._hashFileByIdentifier.ForEachItem((location) => {
+            if (location.Id > highestId) {
+                highestId = location.Id;
+            }
+        });
+        
+        this._idCounter = highestId + 1;
+    }
 
 
     public bool DoGenerateRandomData(int locationCount) {
@@ -96,6 +108,9 @@ public class Model : IDisposable {
         
         this._hashFileByIdentifier.LoadCsv("locations.csv", CsvHelpers.LocationFromCsvLine);
         this._hashFileByCoordinates.LoadCsv("locations.csv", CsvHelpers.LocationFromCsvLine);
+        
+        this._RecalculateIdCounter();
+        
         return true;
     }
 

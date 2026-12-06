@@ -671,6 +671,17 @@ public class HashFile<TValue> {
         }
     }
     
+    public void ForEachItem(Action<TValue> action) {
+        for (var index = 0; index < this._blockCount; ++index) {
+            var currentBlock = this._ReadBlockAt(index);
+            
+            for (var itemIndex = 0; itemIndex < currentBlock.GetItemCount(); ++itemIndex) {
+                var currentItem = currentBlock.GetItems()[itemIndex]!;
+                action(currentItem);
+            }
+        }
+    }
+    
     
     //* AI (002): AI generated this method
     public bool Debug_IsTrieValid() {
