@@ -18,7 +18,7 @@ public static class CsvHelpers {
         var lonProper = coord.GetLongitude().ToString(CultureInfo.InvariantCulture);
         
         // CSV: id;name;description;latitude;longitude;address;createdAt;updatedAt
-        return $"{location.Id};{info.Name};{info.Description};{latProper};{lonProper};{info.Address};{createdAtProper};{updatedAtProper}";
+        return $"{location.Id};{info.Name.Get()};{info.Description.Get()};{latProper};{lonProper};{info.Address.Get()};{createdAtProper};{updatedAtProper}";
     }
     
     public static Location LocationFromCsvLine(string csvLine) {
