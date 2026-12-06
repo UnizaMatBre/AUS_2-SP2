@@ -482,8 +482,26 @@ public class HashFile<TValue> {
     }
 
     public bool Update(TValue valueToUpdate, TValue newVersion) {
+        if (this._equalityHasher.AreEqual(valueToUpdate, newVersion) == false) {
+            throw new ArgumentException($"The value {valueToUpdate} is not equal to the newer version {newVersion}");
+        }
+        
+        var hash = this._equalityHasher.GetHashCode(valueToUpdate);
 
-        throw new NotImplementedException();
+        // get trie leaf
+        var leaf = this._root.GetLeafFor(hash);
+        if (leaf.BlockItemCount < 1) {
+            return false;
+        }
+
+        var block = this._ReadBlockAt(leaf.BlockIndex);
+
+        var wasUpdated = block.Update(valueToUpdate, newVersion);
+        if (wasUpdated) {
+            this._WriteBlockAt(leaf.BlockIndex, block);
+        }
+
+        return wasUpdated;
     }
 
     

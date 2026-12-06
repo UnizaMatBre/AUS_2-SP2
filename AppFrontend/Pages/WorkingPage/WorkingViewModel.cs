@@ -128,6 +128,27 @@ public class WorkingViewModel {
                 return true;
             }
         });
+        
+        this.Operations.Add(new FixedOperationDescriptor {
+            Name = "Edit Information of Location",
+            InputNames = ["lat", "lon"],
+            Execute = (inputs) => {
+                var coordinates = new GeoCoordinates(
+                    double.Parse(inputs["lat"], CultureInfo.InvariantCulture),
+                    double.Parse(inputs["lon"], CultureInfo.InvariantCulture)
+                );
+                
+
+                var result = this._model.DoGetLocationsByCoordinates(coordinates);
+
+
+                this._navigation.CurrentViewModel = new LocationsUpdateNonCoordsViewModel(
+                    this._navigation, this._model, result
+                );
+                
+                return true;
+            }
+        });
     }
     
     private void _UpdateInputFields() {

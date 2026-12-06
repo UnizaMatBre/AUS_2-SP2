@@ -136,8 +136,29 @@ public class Model : IDisposable {
  
     // 3 - edit information of specific location
     public bool DoEditLocationInformation(Location targetLocation, InformationDiff infoDiff) {
+
+        var copyInfo = targetLocation.Information!.Copy();
+        copyInfo.UpdateAll(infoDiff);
         
-        throw new NotImplementedException();
+        var updatedLocation = new Location(
+            targetLocation.Id,
+            targetLocation.Coordinates,
+            copyInfo
+        );
+        
+        var wasUpdatedId = this._hashFileByIdentifier.Update(targetLocation, updatedLocation);
+        if (wasUpdatedId == false) {
+            return false;
+        }
+        
+        // if update passed in identifier hash file, it MUST pass in coordinates hash file as well, because we are not changing coordinates
+        // if it doesn't pass, something went wrong
+        var wasUpdatedCoord = this._hashFileByCoordinates.Update(targetLocation, updatedLocation);
+        if(wasUpdatedCoord == false) { 
+            throw new InvalidOperationException("Failed to update location by coordinates.");
+        }
+
+        return true;
     }
 
     
