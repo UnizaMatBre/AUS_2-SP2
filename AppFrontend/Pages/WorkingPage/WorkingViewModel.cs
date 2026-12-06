@@ -112,6 +112,22 @@ public class WorkingViewModel {
                 return true;
             }
         });
+        
+        this.Operations.Add(new FixedOperationDescriptor {
+            Name = "Find Location By Identifier",
+            InputNames = ["id"],
+            Execute = (inputs) => {
+                var locationId = long.Parse(inputs["id"]);
+                
+                var result = this._model.DoGetLocationsByIdentifier(locationId);
+
+                this._navigation.CurrentViewModel = new LocationsDisplayViewModel(
+                    this._navigation, this._model, result
+                );
+                
+                return true;
+            }
+        });
     }
     
     private void _UpdateInputFields() {
