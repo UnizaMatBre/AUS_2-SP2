@@ -88,12 +88,15 @@ public class Model : IDisposable {
     
     public bool DoDumpDataIntoFile() {
 
-        throw new NotImplementedException();
+        this._hashFileByIdentifier.DumpCsv("locations.csv", CsvHelpers.LocationToCsvLine);
+        return true;
     }
     
     public bool DoLoadDataFromFile() {
         
-        throw new NotImplementedException();
+        this._hashFileByIdentifier.LoadCsv("locations.csv", CsvHelpers.LocationFromCsvLine);
+        this._hashFileByCoordinates.LoadCsv("locations.csv", CsvHelpers.LocationFromCsvLine);
+        return true;
     }
 
     // 1 - find locations by coordinates
