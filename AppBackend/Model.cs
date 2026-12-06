@@ -206,7 +206,7 @@ public class Model : IDisposable {
         // if found, remove from both hash files
         var wasRemovedId = this._hashFileByIdentifier.Remove(targetLocation);
         if (wasRemovedId == false) {
-            return false;
+            throw new InvalidOperationException("Failed to remove location by identifier.");
         }
 
         var wasRemovedCoord = this._hashFileByCoordinates.Remove(targetLocation);
