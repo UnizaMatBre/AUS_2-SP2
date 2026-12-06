@@ -208,9 +208,9 @@ public class WorkingViewModel {
                 inputValues[oneInputFieldViewModel.Name] = oneInputFieldViewModel.Value;
             }
 
-            var result = descriptor.OnSubmit(inputValues);
+            descriptor.OnSubmit(inputValues);
 
-            this._navigation.StatusDisplay = "Operation performed successfully.";
+            //this._navigation.StatusDisplay = "Operation performed successfully.";
 
         }
         catch (Exception exc) {
