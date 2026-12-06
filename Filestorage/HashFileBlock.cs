@@ -377,4 +377,11 @@ public class HashFileBlock<TValue> {
     }
 
     
+    public override String ToString() {
+        var sb = new System.Text.StringBuilder();
+        
+        this.PrintInto(line => sb.AppendLine(line));
+        
+        return sb.ToString();
+    }
 }
