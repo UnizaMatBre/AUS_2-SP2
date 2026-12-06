@@ -178,7 +178,25 @@ public class Model : IDisposable {
     // 5 - remove location by identifier
     public bool DoRemoveLocationByIdentifier(long identifier) {
 
-        throw new NotImplementedException();
+        // we need  to find the location first
+        var searchLocation = new Location(identifier, new GeoCoordinates(0, 0));
+        var wasFound = this._hashFileByIdentifier.TryFind(searchLocation, out var targetLocation);
+        if (!wasFound) {
+            return false;
+        }
+
+        // if found, remove from both hash files
+        var wasRemovedId = this._hashFileByIdentifier.Remove(targetLocation);
+        if (wasRemovedId == false) {
+            return false;
+        }
+
+        var wasRemovedCoord = this._hashFileByCoordinates.Remove(targetLocation);
+        if (wasRemovedCoord == false) {
+            throw new InvalidOperationException("Failed to remove location by coordinates.");
+        }
+
+        return true;
     }
 
 

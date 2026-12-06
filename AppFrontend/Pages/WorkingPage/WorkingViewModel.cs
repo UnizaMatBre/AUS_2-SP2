@@ -149,6 +149,16 @@ public class WorkingViewModel {
                 return true;
             }
         });
+        
+        this.Operations.Add(new FixedOperationDescriptor {
+            Name = "Remove Location By Identifier",
+            InputNames = ["id"],
+            Execute = (inputs) => {
+                var locationId = long.Parse(inputs["id"]);
+
+                return this._model.DoRemoveLocationByIdentifier(locationId);
+            }
+        });
     }
     
     private void _UpdateInputFields() {
