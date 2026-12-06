@@ -78,12 +78,12 @@ public class Model : IDisposable {
     
     public IEnumerable<String> DoGetCoordHashFileInfo() {
         
-        throw new NotImplementedException();
+        return this._hashFileByCoordinates.EnumerateBlockStringInfo();
     }
     
     public IEnumerable<String> DoGetIdentifierHashFileInfo() {
-        
-        throw new NotImplementedException();
+
+        return this._hashFileByIdentifier.EnumerateBlockStringInfo();
     }
     
     public bool DoDumpDataIntoFile() {

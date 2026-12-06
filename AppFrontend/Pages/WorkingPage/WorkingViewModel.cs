@@ -83,6 +83,20 @@ public class WorkingViewModel {
         });
         
         this.Operations.Add(new FixedOperationDescriptor {
+            Name = "Print Blocks - HashFile by Coordinates",
+            InputNames = [],
+            Execute = (_) => {
+                var result = this._model.DoGetCoordHashFileInfo();
+
+                this._navigation.CurrentViewModel = new BlocksDisplayViewModel(
+                    this._navigation, result
+                );
+                
+                return true;
+            }
+        });
+        
+        this.Operations.Add(new FixedOperationDescriptor {
             Name = "Create Location",
             InputNames = ["lat", "lon", "name", "description_optional", "address_optional"],
             Execute = (inputs) => {
