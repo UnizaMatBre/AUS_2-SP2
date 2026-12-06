@@ -7,6 +7,28 @@
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300">
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="35" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
         
+        <Button 
+            Grid.Column="0"
+            Content="Back"
+            VerticalAlignment="Stretch"
+            HorizontalAlignment="Stretch"
+            Margin="0"
+            Padding="0" 
+            Command="{Binding BackCommand}"
+        />
+        
+        <ListBox 
+            Grid.Column="1"
+            ItemsSource="{Binding BlockInfosDisplays}"
+            Margin="8"
+            ScrollViewer.VerticalScrollBarVisibility="Auto" 
+        />
     </Grid>
+    
+    
 </UserControl>
