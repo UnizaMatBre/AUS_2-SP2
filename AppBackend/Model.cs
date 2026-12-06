@@ -5,7 +5,11 @@ using AppBackend.External;
 
 namespace AppBackend;
 
-
+public enum DoCreateResult {
+    Success,
+    Duplicate,
+    Conflict,
+}
 
 public class Model : IDisposable {
     
@@ -80,7 +84,7 @@ public class Model : IDisposable {
                 GenerateRandomString(random, letters, 10)
             );
 
-            if (!inserted) {
+            if (inserted != DoCreateResult.Success) {
                 return false;
             }
         }
@@ -127,7 +131,7 @@ public class Model : IDisposable {
     }
     
     // 2 - create new location
-    public bool DoCreateLocation(GeoCoordinates coordinates, String name, String description, String address) {
+    public DoCreateResult DoCreateLocation(GeoCoordinates coordinates, String name, String description, String address) {
         
         var newInfo = LocalInformation.Make(name, description, address);
         
@@ -138,17 +142,28 @@ public class Model : IDisposable {
         // we are inserting coord first - to check if there is not duplication already
         var coordInsertResult = this._hashFileByCoordinates.Insert(newLocation);
         if (coordInsertResult != HashFileInsertResult.Success) {
-            return false;
+            return coordInsertResult switch {
+                HashFileInsertResult.DuplicateItem => DoCreateResult.Duplicate,
+                HashFileInsertResult.Conflict => DoCreateResult.Conflict,
+                _ => throw new InvalidOperationException("Unexpected id hashfile insert result.")
+            };
         }
 
         var idInsertResult = this._hashFileByIdentifier.Insert(newLocation);
         if (idInsertResult != HashFileInsertResult.Success) {
-            return false;
+            // remove freshly inserted location from other hash file
+            this._hashFileByCoordinates.Remove(newLocation);
+            
+            return idInsertResult switch {
+                HashFileInsertResult.DuplicateItem => DoCreateResult.Duplicate,
+                HashFileInsertResult.Conflict => DoCreateResult.Conflict,
+                _ => throw new InvalidOperationException("Unexpected coord hashfile insert result.")
+            };
         }
 
         this._idCounter++;
         
-        return true;
+        return DoCreateResult.Success;
     }
     
  
