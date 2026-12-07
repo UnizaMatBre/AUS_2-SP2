@@ -72,12 +72,9 @@ public class LocationsUpdateNonCoordsViewModel : LocationsBaseViewModel
         var success = this.Model.DoEditLocationInformation(location, diff);
         this.Navigation.NavigateToMainWorkingView();
         
-        if (success == false) {
-            throw new InvalidOperationException($"Update of information in {location} failed");
-        }
-        else {
-            this.Navigation.StatusDisplay = "Information Update operation performed successfully";
-        }
+        this.Navigation.HandleBoolResult(
+            success, $"Update of information in {location} failed"
+        );
     }
 
     protected override void OnSelected(Location location) {
