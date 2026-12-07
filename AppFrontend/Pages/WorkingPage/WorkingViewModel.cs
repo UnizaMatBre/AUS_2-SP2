@@ -43,6 +43,7 @@ public class WorkingViewModel {
         this.SelectedOperationIndex = 0;
     }
 
+
     private void _InitializeOperations() {
         
         this.Operations.Add(new FixedOperationDescriptor {
@@ -113,11 +114,9 @@ public class WorkingViewModel {
                     description: inputs["description_optional"]
                 );
 
-                if (result == false) {
-                    throw new InvalidOperationException("Insertion failed");
-                }
+                this._navigation.HandleResult(result, DoCreateResult.Success);
 
-                return result;
+                return true;
             }
         });
         
