@@ -215,6 +215,7 @@ public class Model : IDisposable {
     }
     
     // 5 - remove location by identifier
+    // (003) - most of this method was made by copilot autocomplete
     public bool DoRemoveLocationByIdentifier(long identifier) {
 
         // we need  to find the location first
