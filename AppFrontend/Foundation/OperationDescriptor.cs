@@ -9,7 +9,7 @@ public interface IOperationDescriptor {
 
     public void OnSelection(ObservableCollection<InputFieldViewModel> inputFields);
 
-    public bool OnSubmit(Dictionary<String, String> inputValues);
+    public void OnSubmit(Dictionary<String, String> inputValues);
 }
 
 public class FixedOperationDescriptor : IOperationDescriptor {
@@ -18,7 +18,7 @@ public class FixedOperationDescriptor : IOperationDescriptor {
     
     public List<string> InputNames { get; init; } = new();
 
-    public Func<Dictionary<String, String>, bool> Execute { get; init; }
+    public Action<Dictionary<String, String>> Execute { get; init; }
 
     
     public void OnSelection(ObservableCollection<InputFieldViewModel> inputFields) {
@@ -30,9 +30,9 @@ public class FixedOperationDescriptor : IOperationDescriptor {
         }
     }
 
-    public bool OnSubmit(Dictionary<String, String> inputValues) {
+    public void OnSubmit(Dictionary<String, String> inputValues) {
         
-        return this.Execute(inputValues);
+        this.Execute(inputValues);
     }
 
 }

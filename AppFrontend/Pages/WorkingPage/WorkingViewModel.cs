@@ -53,7 +53,7 @@ public class WorkingViewModel {
 
                 var count = int.Parse(inputs["location_count"]);
 
-                return this._model.DoGenerateRandomData(count);
+                this._model.DoGenerateRandomData(count);
             }
         });
         
@@ -78,8 +78,6 @@ public class WorkingViewModel {
                 this._navigation.CurrentViewModel = new BlocksDisplayViewModel(
                     this._navigation, result
                 );
-                
-                return true;
             }
         });
         
@@ -92,8 +90,6 @@ public class WorkingViewModel {
                 this._navigation.CurrentViewModel = new BlocksDisplayViewModel(
                     this._navigation, result
                 );
-                
-                return true;
             }
         });
         
@@ -115,8 +111,6 @@ public class WorkingViewModel {
                 );
 
                 this._navigation.HandleResult(result, DoCreateResult.Success);
-
-                return true;
             }
         });
         
@@ -136,8 +130,6 @@ public class WorkingViewModel {
                 this._navigation.CurrentViewModel = new LocationsDisplayViewModel(
                     this._navigation, this._model, result
                 );
-                
-                return true;
             }
         });
         
@@ -152,8 +144,6 @@ public class WorkingViewModel {
                 this._navigation.CurrentViewModel = new LocationsDisplayViewModel(
                     this._navigation, this._model, result
                 );
-                
-                return true;
             }
         });
         
@@ -173,8 +163,6 @@ public class WorkingViewModel {
                 this._navigation.CurrentViewModel = new LocationsUpdateNonCoordsViewModel(
                     this._navigation, this._model, result
                 );
-                
-                return true;
             }
         });
         
@@ -184,7 +172,12 @@ public class WorkingViewModel {
             Execute = (inputs) => {
                 var locationId = long.Parse(inputs["id"]);
 
-                return this._model.DoRemoveLocationByIdentifier(locationId);
+                var result = this._model.DoRemoveLocationByIdentifier(locationId);
+
+                this._navigation.StatusDisplay = result switch {
+                    true => "Removal operation performed successfully.",
+                    false => $"Removal operation failed: location with id {locationId} doesn't exist"
+                };
             }
         });
     }
@@ -198,8 +191,7 @@ public class WorkingViewModel {
     }
 
     private void _Submit() {
-        try
-        {
+        try {
             var descriptor = this.Operations[this._selectedOperationIndex];
 
             var inputValues = new Dictionary<String, String>();
