@@ -37,9 +37,9 @@ public class LocalInformation {
 
 
     private LocalInformation(String name, String description, String address) {
-        this._name.SetExc(name);
-        this._description.SetExc(description);
-        this._address.SetExc(address);
+        this._name.SetOrThrow(name);
+        this._description.SetOrThrow(description);
+        this._address.SetOrThrow(address);
     }
 
     public static LocalInformation Make(String name, String description, String address) {
@@ -114,15 +114,15 @@ public class LocalInformation {
     
     public void UpdateAll(InformationDiff infoDiff) {
         if (infoDiff.Name is not null) {
-            this._name.SetExc(infoDiff.Name);
+            this._name.SetOrThrow(infoDiff.Name);
         }
 
         if (infoDiff.Description is not null) {
-            this._description.SetExc(infoDiff.Description); 
+            this._description.SetOrThrow(infoDiff.Description); 
         }
 
         if (infoDiff.Address is not null) {
-            this._address.SetExc(infoDiff.Address);
+            this._address.SetOrThrow(infoDiff.Address);
         }
 
         this.UpdatedAt = DateTime.Now;

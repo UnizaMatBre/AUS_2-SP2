@@ -18,7 +18,7 @@ public class FixedString {
         this._characters = characters;
     }
     
-    public void SetExc(String characters) {
+    public void SetOrThrow(String characters) {
         ArgumentOutOfRangeException.ThrowIfGreaterThan(characters.Length, this._maxLength, nameof(characters));
         
         this._characters = characters;
