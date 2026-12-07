@@ -18,13 +18,10 @@ public class FixedString {
         this._characters = characters;
     }
     
-    public void SetOrThrow(String characters) {
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(characters.Length, this._maxLength, nameof(characters));
-        
-        this._characters = characters;
-    }
+
     
     public bool Set(string characters) {
+        ArgumentNullException.ThrowIfNull(characters);
         if (characters.Length > this._maxLength) {
             return false;
         }
@@ -32,6 +29,15 @@ public class FixedString {
         this._characters = characters;
         return true;
     }
+    
+    public void SetOrThrow(String characters) {
+        var wasSuccess = this.Set(characters);
+        if (wasSuccess == false) {
+            throw new ArgumentOutOfRangeException(nameof(characters));
+        }
+    }
+    
+    
 
     public string Get() {
         return this._characters;
