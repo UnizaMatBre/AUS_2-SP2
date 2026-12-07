@@ -113,20 +113,13 @@ public class LocalInformation {
     }
     
     public void UpdateAll(InformationDiff infoDiff) {
-        if (infoDiff.Name is not null) {
-            this._name.SetOrThrow(infoDiff.Name);
-        }
+        this._name.SetOrThrow(infoDiff.Name); 
+        this._description.SetOrThrow(infoDiff.Description);
+        this._address.SetOrThrow(infoDiff.Address);
 
-        if (infoDiff.Description is not null) {
-            this._description.SetOrThrow(infoDiff.Description); 
-        }
-
-        if (infoDiff.Address is not null) {
-            this._address.SetOrThrow(infoDiff.Address);
-        }
-
+        
         this.UpdatedAt = DateTime.Now;
     }
 }
 
-public record InformationDiff(String? Name, String? Description, String? Address);
+public record InformationDiff(String Name, String Description, String Address);
