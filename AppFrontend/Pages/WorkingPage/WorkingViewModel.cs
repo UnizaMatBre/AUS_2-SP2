@@ -113,7 +113,7 @@ public class WorkingViewModel {
                     description: inputs["description_optional"]
                 );
 
-                this._navigation.HandleResult(result, DoCreateResult.Success);
+                this._navigation.HandleEnumResult(result, DoCreateResult.Success);
             }
         });
         
