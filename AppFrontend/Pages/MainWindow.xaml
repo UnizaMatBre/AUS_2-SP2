@@ -8,7 +8,6 @@
         xmlns:views="clr-namespace:AppFrontend.Views"
         xmlns:locationsDisplayPage="clr-namespace:AppFrontend.Pages.LocationsDisplayPage"
         xmlns:locationsUpdateInfoPage="clr-namespace:AppFrontend.Pages.LocationsUpdateNonCoordsPage"
-        xmlns:locationsRemovePage="clr-namespace:AppFrontend.Pages.LocationsRemovePage"
         xmlns:blockInfoDisplayPage="clr-namespace:AppFrontend.Pages.BlocksDisplayPage"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
@@ -23,10 +22,6 @@
 
                 <DataTemplate DataType="{x:Type locationsDisplayPage:LocationsUpdateNonCoordsViewModel}">
                         <locationsUpdateInfoPage:LocationsUpdateNonCoordsView/>
-                </DataTemplate>
-
-                <DataTemplate DataType="{x:Type locationsRemovePage:LocationsRemoveViewModel}">
-                        <locationsRemovePage:LocationsRemoveView/>
                 </DataTemplate>
                 
                 <DataTemplate DataType="{x:Type blockInfoDisplayPage:BlocksDisplayViewModel}">
