@@ -173,7 +173,7 @@ public class WorkingViewModel {
                 var result = this._model.DoGetLocationsByCoordinates(coordinates);
 
 
-                this._navigation.CurrentViewModel = new LocationsUpdateNonCoordsViewModel(
+                this._navigation.CurrentViewModel = new LocationsUpdateInformationViewModel(
                     this._navigation, this._model, result
                 );
             }

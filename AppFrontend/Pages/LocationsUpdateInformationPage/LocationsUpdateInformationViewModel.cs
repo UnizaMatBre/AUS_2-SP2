@@ -8,7 +8,7 @@ using AppBackend.External;
 
 namespace AppFrontend.Pages.LocationsDisplayPage;
 
-public class LocationsUpdateNonCoordsViewModel : LocationsBaseViewModel
+public class LocationsUpdateInformationViewModel : LocationsBaseViewModel
 {
     private string _name = string.Empty;
     public string Name {
@@ -52,7 +52,7 @@ public class LocationsUpdateNonCoordsViewModel : LocationsBaseViewModel
     public ICommand UpdateCommand { get; }
 
 
-    public LocationsUpdateNonCoordsViewModel(INavigationInterface navigation, Model model,
+    public LocationsUpdateInformationViewModel(INavigationInterface navigation, Model model,
         IEnumerable<Location> locations)
         : base(navigation, model, locations)
     {
