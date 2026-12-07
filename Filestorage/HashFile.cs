@@ -679,8 +679,10 @@ public class HashFile<TValue> {
         for (var index = 0; index < this._blockCount; ++index) {
             var currentBlock = this._ReadBlockAt(index);
             
+            var blockResult = $"[{index:D8}] \n{currentBlock.ToString()}";
             
-            yield return currentBlock.ToString();
+            
+            yield return blockResult;
         }
     }
     
