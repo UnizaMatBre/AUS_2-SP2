@@ -91,6 +91,12 @@ public class Model : IDisposable {
 
         return true;
     }
+
+    public void DoClear() {
+        
+        this._hashFileByCoordinates.Clear();
+        this._hashFileByIdentifier.Clear();
+    }
     
     public IEnumerable<String> DoGetCoordHashFileInfo() {
         

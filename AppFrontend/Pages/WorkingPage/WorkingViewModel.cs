@@ -61,6 +61,16 @@ public class WorkingViewModel {
         });
         
         this.Operations.Add(new FixedOperationDescriptor {
+            Name = "Clear All",
+            InputNames = [],
+            Execute = (_) => {
+                this._model.DoClear();
+                
+                this._navigation.HandleBoolResult(true, "Never happens");
+            }
+        });
+        
+        this.Operations.Add(new FixedOperationDescriptor {
             Name = "Load Data From File",
             InputNames = [],
             Execute = (_) => this._model.DoLoadDataFromFile()
