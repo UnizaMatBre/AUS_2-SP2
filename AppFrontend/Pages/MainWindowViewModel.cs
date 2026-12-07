@@ -15,6 +15,7 @@ public interface INavigationInterface {
     public void HandleResult<TValue>(TValue result, TValue correctValue) {
         if (EqualityComparer<TValue>.Default.Equals(result, correctValue)) {
             this.StatusDisplay = "Operation performed successfully.";
+            return;
         }
             
         this.StatusDisplay = $"Operation failed with status: {result}";
