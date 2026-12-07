@@ -19,6 +19,14 @@ public interface INavigationInterface {
             
         this.StatusDisplay = $"Operation failed with status: {result}";
     }
+
+    public void HandleBoolResult(bool result, String failMessage) {
+        
+        this.StatusDisplay = result switch {
+            true => "Operation performed successfully",
+            false => $"Operation failed: {failMessage}"
+        };
+    }
 }
 
 
