@@ -53,7 +53,11 @@ public class WorkingViewModel {
 
                 var count = int.Parse(inputs["location_count"]);
 
-                this._model.DoGenerateRandomData(count);
+
+                this._navigation.HandleBoolResult(
+                    this._model.DoGenerateRandomData(count),
+                    "Insertion during random generation failed"
+                );
             }
         });
         
@@ -74,7 +78,7 @@ public class WorkingViewModel {
             InputNames = [],
             Execute = (_) => {
                 var result = this._model.DoGetIdentifierHashFileInfo();
-
+                
                 this._navigation.CurrentViewModel = new BlocksDisplayViewModel(
                     this._navigation, result
                 );
@@ -171,13 +175,11 @@ public class WorkingViewModel {
             InputNames = ["id"],
             Execute = (inputs) => {
                 var locationId = long.Parse(inputs["id"]);
-
-                var result = this._model.DoRemoveLocationByIdentifier(locationId);
-
-                this._navigation.StatusDisplay = result switch {
-                    true => "Removal operation performed successfully.",
-                    false => $"Removal operation failed: location with id {locationId} doesn't exist"
-                };
+                
+                this._navigation.HandleBoolResult(
+                    this._model.DoRemoveLocationByIdentifier(locationId),
+                    $"location with id {locationId} doesn't exist"
+                );
             }
         });
     }
@@ -206,7 +208,7 @@ public class WorkingViewModel {
         }
         catch (Exception exc) {
             
-            this._navigation.StatusDisplay = $"Operation failed with exception: {exc}";
+            this._navigation.StatusDisplay = $"Failure caused by exception: {exc}";
         }
     }
 }
