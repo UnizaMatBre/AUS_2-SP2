@@ -11,7 +11,7 @@ public class FixedString {
     }
     
     public FixedString(int maxLength, string characters = "") {
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(1, maxLength, nameof(maxLength));
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxLength, 1, nameof(maxLength));        
         ArgumentOutOfRangeException.ThrowIfGreaterThan(characters.Length, maxLength, nameof(characters));
         
         this._maxLength = maxLength;
